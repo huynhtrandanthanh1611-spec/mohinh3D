@@ -1,0 +1,27 @@
+[
+  {
+    "ten": "Ngôi nhà",
+    "json": "mau/ngoi-nha.json",
+    "so_khoi": 9
+  },
+  {
+    "ten": "Chữ T H C",
+    "json": "mau/chu-thc.json",
+    "so_khoi": 17
+  },
+  {
+    "ten": "Hình A (4 khối)",
+    "json": "mau/hinh-a-4-khoi.json",
+    "so_khoi": 4
+  },
+  {
+    "ten": "Hình 6 khối",
+    "json": "mau/hinh-6-khoi.json",
+    "so_khoi": 6
+  },
+  {
+    "ten": "Hình 8 khối",
+    "json": "mau/hinh-8-khoi.json",
+    "so_khoi": 8
+  }
+]

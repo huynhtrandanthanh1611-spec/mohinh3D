@@ -221,7 +221,25 @@
       CASTLE.khoi.push({loai:'tru',rong:1.1,cao:2.2,sau:1.1,x,y:1.1,z,mau:'#73BEE7'});
       CASTLE.khoi.push({loai:'non',rong:1.3,cao:1.1,sau:1.3,x,y:2.75,z,mau:'#A477D8'});
     }
-    const SAMPLES={house:HOUSE,tower:TOWER,castle:CASTLE};
+    // 5 mẫu được nhập nguyên dữ liệu từ bộ JSON của giáo viên (03/12/2026).
+    const PUBLISHED_MODELS=[{"ten":"Ngôi nhà","khoi":[{"loai":"hop","rong":1,"cao":1,"sau":1.2,"x":-2,"y":0.5,"z":0,"mau":"#F2E05A"},{"loai":"hop","rong":1,"cao":1,"sau":1.2,"x":-1,"y":0.5,"z":0,"mau":"#1BA6DF"},{"loai":"hop","rong":1,"cao":1,"sau":1.2,"x":0,"y":0.5,"z":0,"mau":"#F2E05A"},{"loai":"hop","rong":1,"cao":1,"sau":1.2,"x":1,"y":0.5,"z":0,"mau":"#1BA6DF"},{"loai":"hop","rong":1,"cao":1,"sau":1.2,"x":2,"y":0.5,"z":0,"mau":"#F2E05A"},{"loai":"hop","rong":2,"cao":0.8,"sau":0.9,"x":-1,"y":1.4,"z":0,"mau":"#E8413A"},{"loai":"hop","rong":2,"cao":0.8,"sau":0.9,"x":1,"y":1.4,"z":0,"mau":"#E8413A"},{"loai":"hop","rong":1.8,"cao":0.8,"sau":0.8,"x":0,"y":2.2,"z":0,"mau":"#F2E05A"},{"loai":"langtru_tamgiac","rong":2.8,"cao":0.9,"sau":1,"x":0,"y":3.05,"z":0,"mau":"#E8413A"}]},{"ten":"Chữ T H C","khoi":[{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-6,"y":2.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-5,"y":2.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-4,"y":2.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-5,"y":1.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-5,"y":0.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-1,"y":0.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-1,"y":1.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-1,"y":2.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":0,"y":1.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":1,"y":0.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":1,"y":1.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":1,"y":2.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":4,"y":0.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":4,"y":1.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":4,"y":2.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":5,"y":2.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":5,"y":0.5,"z":0,"mau":"#F5E663"}]},{"ten":"Hình A (4 khối)","khoi":[{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-0.5,"y":0.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":0.5,"y":0.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-0.5,"y":1.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":0.5,"y":1.5,"z":0,"mau":"#F5E663"}]},{"ten":"Hình 6 khối","khoi":[{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-1,"y":0.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":0,"y":0.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":1,"y":0.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-1,"y":1.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":0,"y":1.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":1,"y":1.5,"z":0,"mau":"#F5E663"}]},{"ten":"Hình 8 khối","khoi":[{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-0.5,"y":0.5,"z":0.5,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":0.5,"y":0.5,"z":0.5,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-0.5,"y":1.5,"z":0.5,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":0.5,"y":1.5,"z":0.5,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-0.5,"y":0.5,"z":-0.5,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":0.5,"y":0.5,"z":-0.5,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-0.5,"y":1.5,"z":-0.5,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":0.5,"y":1.5,"z":-0.5,"mau":"#F5E663"}]}];
+    // Giữ hai mẫu có sẵn khác; Ngôi nhà trong bộ mới trùng với mẫu cũ.
+    const SAMPLES={...Object.fromEntries(PUBLISHED_MODELS.map((m,i)=>['published'+i,m])),tower:TOWER,castle:CASTLE};
+    const PUBLISHED_KEY='hinh-khoi-3d.published.20261203.v1';
+    function mergePublishedModels(existing,published,normalize,startId){
+  // Nhận diện hình theo hình học, không phụ thuộc tên hoặc thứ tự khai báo khối.
+  const key=m=>normalize(m).khoi.map(b=>JSON.stringify(b)).sort().join("|");
+  const seen=new Set(existing.filter(s=>s.display).map(s=>key(s.display)));
+  let id=startId;
+  const added=[];
+  for(const m of published){
+    const k=key(m);
+    if(seen.has(k))continue;
+    seen.add(k);
+    added.push({number:id++,model:normalize(m),display:normalize(m)});
+  }
+  return {added,nextNumber:id};
+}
     let current;
     let selectedImage=null;
     let imageVersion=0;
@@ -1144,10 +1162,24 @@
             if(!Number.isSafeInteger(s.number)||s.number<1||numbers.has(s.number))throw new Error('Số mẫu không hợp lệ');
             numbers.add(s.number);return {number:s.number,model:copyModel(s.model),display:s.display?copyModel(s.display):null};
           });
-          nextNumber=Math.max(1,Number.isSafeInteger(data.nextNumber)?data.nextNumber:1,...slots.map(s=>s.number+1));return;
+          nextNumber=Math.max(1,Number.isSafeInteger(data.nextNumber)?data.nextNumber:1,...slots.map(s=>s.number+1));
+          // Bổ sung bộ mẫu mới một lần, giữ nguyên ID, ảnh, bản nháp và bản trưng bày đã lưu.
+          try{
+            if(localStorage.getItem(PUBLISHED_KEY)!=='done'){
+              const merged=mergePublishedModels(slots,PUBLISHED_MODELS,copyModel,nextNumber);
+              if(merged.added.length){
+                slots.push(...merged.added);nextNumber=merged.nextNumber;
+                localStorage.setItem(LIBRARY_KEY,JSON.stringify({nextNumber,slots}));
+              }
+              localStorage.setItem(PUBLISHED_KEY,'done');
+            }
+          }catch(err){storageError='Không lưu được bộ mẫu mới. Các mẫu cũ vẫn được giữ.';console.warn(err);}
+          return;
         }
       }catch(err){storageError='Không đọc được thư viện đã lưu. Tạm mở bộ mẫu mặc định; hãy xuất JSON để sao lưu.';console.warn(err);}
-      slots=Object.values(SAMPLES).map((m,i)=>({number:i+1,model:copyModel(m),display:copyModel(m)}));nextNumber=4;
+      slots=Object.values(SAMPLES).map((m,i)=>({number:i+1,model:copyModel(m),display:copyModel(m)}));nextNumber=slots.length+1;
+      // Không ghi đè thư viện cũ bị lỗi; với thiết bị mới, đánh dấu bộ mẫu đã nạp.
+      if(!storageError)try{localStorage.setItem(PUBLISHED_KEY,'done');}catch{}
     }
     function storeLibrary(){
       try{localStorage.setItem(LIBRARY_KEY,JSON.stringify({nextNumber,slots}));storageError='';}
