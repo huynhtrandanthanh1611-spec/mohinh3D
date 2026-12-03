@@ -105,6 +105,26 @@
       .mini-grid>.sample-tile-wrap>.sample-tile{padding:4px}
       .mini-grid .tile-preview{min-height:64px;aspect-ratio:1.55}
     }
+      /* Nút ba gạch và bảng hình mini trong chế độ trình chiếu toàn màn hình.
+       Đặt bảng ngoài viewport để thao tác cuộn trên iPad không bị touch-action:none của canvas chặn. */
+    .page:not(.full-view) .focus-model-toggle,.page:not(.full-view) .focus-model-panel{display:none!important}
+    .page.full-view .puzzle-progress{top:calc(max(10px,env(safe-area-inset-top)) + 3px);right:calc(max(10px,env(safe-area-inset-right)) + 54px);min-height:40px;display:flex;align-items:center;padding:6px 12px;max-width:calc(100% - 78px)}
+    .focus-model-toggle{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:12;width:46px;height:46px;min-height:46px;padding:0;border-radius:13px;background:#fff;color:#29457a;border:1px solid #dbe5ef;box-shadow:0 2px 10px #23395410;touch-action:manipulation}
+    .focus-model-toggle svg{display:block;width:23px;height:23px;flex:none}
+    .focus-model-toggle[aria-expanded="true"]{background:#e8f1ff;color:#214f9e;border-color:#a7c1eb}
+    .focus-model-panel{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 54px);right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:11;width:clamp(144px,23vw,268px);max-width:calc(100% - 20px);padding:8px;background:#fff;border:1px solid #dce6f2;border-radius:17px;box-shadow:0 8px 30px #23395428;overflow:hidden;display:flex;flex-direction:column;touch-action:pan-y;animation:focus-model-enter .18s ease-out}
+    @keyframes focus-model-enter{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+    .focus-model-list{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;gap:8px;min-height:0;flex:1 1 auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+    .focus-model-card{display:block;width:100%;height:auto;min-height:0;padding:4px;gap:0;background:#fff;border:2px solid #e0e9f4;border-radius:12px;touch-action:pan-y;flex:none}
+    .focus-model-card[aria-current="true"]{border-color:#3974c8;background:#e7f0ff}
+    .focus-model-card:hover:not(:disabled){transform:none}
+    .focus-model-card img{display:block;width:100%;height:auto;aspect-ratio:1.55;object-fit:contain;background:#edf5fd;border-radius:8px;pointer-events:none}
+    .focus-model-card .thumb-message{min-height:76px}
+    @media(max-width:590px){
+      .page.full-view .puzzle-progress{font-size:12px;min-height:40px;padding:5px 8px}
+      .focus-model-panel{width:clamp(132px,34vw,184px);padding:5px;border-radius:13px}
+      .focus-model-list{gap:5px}
+    }
   </style>
 </head>
 <body>
@@ -177,6 +197,12 @@
             <button type="button" data-explore="separate">🧩 Tách rời</button><button type="button" data-explore="assemble">🏠 Ráp lại</button><button type="button" data-explore="numbers" aria-pressed="false">🔢 Đánh số</button><button type="button" data-explore="lift" aria-pressed="false">↕ Nâng/hạ: Tắt</button><button type="button" data-explore="sound" aria-pressed="false">🔇 Âm thanh: Tắt</button><button type="button" id="focus-exit">↩ Thoát toàn màn hình</button><button type="button" id="focus-close-tools">✕ Ẩn</button><span id="focus-total" class="small" style="align-self:center;padding:0 6px">Có tất cả: 9 khối</span>
           </div>
         </div>
+        <button type="button" id="focus-model-toggle" class="focus-model-toggle" aria-label="Chọn mô hình 3D" aria-controls="focus-model-panel" aria-expanded="false" title="Chọn mô hình 3D" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 5.5h16M4 12h16M4 18.5h16"/></svg>
+        </button>
+        <aside id="focus-model-panel" class="focus-model-panel" aria-label="Các mô hình 3D đã lưu" hidden>
+          <div class="focus-model-list" id="focus-model-list"></div>
+        </aside>
         <div class="controls" aria-label="Điều khiển mô hình">
           <button type="button" data-3d id="auto-rotate" aria-pressed="false" disabled>🔄 Tự xoay</button>
           <button type="button" data-3d id="home-view" disabled>↶ Về góc ban đầu</button>
@@ -1463,6 +1489,45 @@
       const grid=$('mini-grid');grid.replaceChildren();for(const slot of slots)if(slot!==activeSlot&&slot.display?.khoi.length)grid.append(makeTile(slot,'mini'));
       if(!grid.children.length){const p=document.createElement('p');p.className='empty-mini';p.textContent='Chưa có mẫu khác.';grid.append(p);}
     }
+    // Danh sách chỉ gồm mẫu đã lưu vào trưng bày; không xoá/sửa bản gốc khi trình chiếu.
+    function closeFocusModels(){
+      $('focus-model-panel').hidden=true;
+      $('focus-model-toggle').setAttribute('aria-expanded','false');
+    }
+    function renderFocusModels(){
+      const list=$('focus-model-list');list.replaceChildren();
+      for(const slot of slots){
+        if(!slot.display?.khoi.length)continue;
+        const model=slot.display,btn=document.createElement('button');
+        btn.type='button';btn.className='focus-model-card';
+        const name=`Mẫu ${sampleNumber(slot)}: ${model.ten}`;
+        btn.setAttribute('aria-label',name);btn.title=name;
+        if(slot===activeSlot)btn.setAttribute('aria-current','true');
+        const url=thumbnail(model);
+        if(url){
+          const img=document.createElement('img');img.src=url;img.alt=name;img.draggable=false;btn.append(img);
+        }else{
+          const hint=document.createElement('span');hint.className='thumb-message';hint.textContent='🧩';btn.append(hint);
+        }
+        btn.addEventListener('click',()=>{
+          closeFocusModels();
+          // Chọn lại mẫu đang xem không làm mất trạng thái đang kéo/ghép.
+          if(slot!==activeSlot)openPresentation(slot);
+        });
+        list.append(btn);
+      }
+      if(!list.children.length){
+        const p=document.createElement('p');p.className='small';p.textContent='Chưa có mẫu trưng bày.';list.append(p);
+      }
+    }
+    function toggleFocusModels(){
+      if(!isFullView())return;
+      if(!$('focus-model-panel').hidden){closeFocusModels();return;}
+      $('focus-tools').hidden=true;
+      renderFocusModels();
+      $('focus-model-panel').hidden=false;
+      $('focus-model-toggle').setAttribute('aria-expanded','true');
+    }
     function setNav(design){
       $('nav-design').removeAttribute('aria-current');$('nav-gallery').removeAttribute('aria-current');$(design?'nav-design':'nav-gallery').setAttribute('aria-current','page');
     }
@@ -1473,7 +1538,7 @@
       document.documentElement.classList.toggle('focus-lock',on);
       $('fullscreen').textContent=on?'⛶ Thu nhỏ màn hình':'⛶ Toàn màn hình';
       $('fullscreen').setAttribute('aria-pressed',String(on));
-      const changed=focusWasOn!==on;focusWasOn=on;$('focus-tools').hidden=true;
+      const changed=focusWasOn!==on;focusWasOn=on;$('focus-tools').hidden=true;$('focus-model-toggle').hidden=!on;if(changed||!on)closeFocusModels();
       // CSS đã chuyển sang khung lớn trước khi đo canvas và đưa camera tới gần.
       // Đo lại sau hai khung hình để xử lý cả Fullscreen API và iPad.
       if(changed&&mode==='presentation'){
@@ -1486,7 +1551,7 @@
     function exitFullscreen(){
       fullViewFallback=false;
       $('page').classList.remove('full-view');document.documentElement.classList.remove('focus-lock');
-      focusWasOn=false;$('focus-tools').hidden=true;
+      focusWasOn=false;$('focus-tools').hidden=true;$('focus-model-toggle').hidden=true;closeFocusModels();
       $('fullscreen').textContent='⛶ Toàn màn hình';$('fullscreen').setAttribute('aria-pressed','false');
       if(document.fullscreenElement===$('page'))document.exitFullscreen?.().catch(()=>{});
       engine?.setFocus(false);
@@ -1510,6 +1575,7 @@
     }
     function openPresentation(slot){
       if(!slot.display?.khoi.length)return;
+      closeFocusModels();$('focus-tools').hidden=true;
       clearImage();resetJsonPaste();engine?.stop();mode='presentation';activeSlot=slot;revealWorkspace(slot,false);applyModel(copyModel(slot.display));renderMini();window.scrollTo(0,0);
       requestAnimationFrame(()=>{if(mode==='presentation'&&activeSlot===slot)engine?.refresh();});
     }
@@ -1569,9 +1635,16 @@
       finally{focusChanging=false;syncFullscreen();}
     }
     $('fullscreen').addEventListener('click',toggleFocus);
+    $('focus-model-toggle').addEventListener('click',toggleFocusModels);
+    // Bấm vùng mô hình để đóng bảng, không chặn kéo/xoay của canvas.
+    document.addEventListener('pointerdown',e=>{
+      if($('focus-model-panel').hidden)return;
+      if($('focus-model-panel').contains(e.target)||$('focus-model-toggle').contains(e.target))return;
+      closeFocusModels();
+    },true);
     document.addEventListener('fullscreenchange',syncFullscreen);
     document.addEventListener('keydown',e=>{
-      if(e.key==='Escape'&&isFullView()&&!focusChanging){e.preventDefault();toggleFocus();}
+      if(e.key==='Escape'&&isFullView()&&!focusChanging){e.preventDefault();if(!$('focus-model-panel').hidden){closeFocusModels();return;}toggleFocus();}
     });
     // Chỉ thoát chế độ tập trung bằng Esc hoặc nút trong bảng công cụ hiện khi giữ vùng trống.
     /* 09. Khởi động. Nếu CDN/WebGL lỗi, bảng chỉnh và JSON vẫn dùng được. */
@@ -1590,7 +1663,7 @@
         engine=createEngine(THREE,OrbitControls);$('canvas-message').hidden=true;$('fallback-picture').hidden=true;document.querySelectorAll('[data-3d]').forEach(b=>b.disabled=false);
         if(!$('workspace').hidden){engine.refresh();engine.setFocus(isFullView());}
         // Các thẻ xuất hiện trước khi CDN tải xong phải được cập nhật sang ảnh 3D thật.
-        thumbCache.clear();if(mode==='gallery'||mode==='design')renderLibrary();else if(mode==='presentation')renderMini();
+        thumbCache.clear();if(mode==='gallery'||mode==='design')renderLibrary();else if(mode==='presentation'){renderMini();if(!$('focus-model-panel').hidden)renderFocusModels();}
       }catch(err){
         engineFailed=true;console.error('Không khởi động được không gian 3D:',err);$('canvas-message').hidden=false;
         $('canvas-message').querySelector('p').textContent='Đang xem hình tĩnh. Cần Internet và WebGL để xoay mô hình 3D.';$('canvas-message').classList.add('fallback-mode');showFallback();if(mode==='gallery'||mode==='design')renderLibrary();else if(mode==='presentation')renderMini();
