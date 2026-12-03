@@ -92,6 +92,19 @@
     .mini-grid .sample-tile-wrap>.tile-delete{top:5px;right:5px}
     .page.full-view .tile-delete{display:none!important}
     @media(max-width:590px){.mini-grid .sample-tile-wrap{flex:0 0 105px;min-width:0}.mini-grid .sample-tile-wrap>.sample-tile{flex:none;width:100%;height:100%}.sample-tile-wrap>.tile-delete{top:5px;right:5px}}
+      /* Thư viện bên cạnh: hình 3D mini thay cho chữ. Không để flex/grid co ảnh về 0 px. */
+    .mini-grid{grid-auto-rows:max-content;align-content:start;flex:1 1 auto;min-height:0}
+    .mini-grid>.sample-tile-wrap{display:block;width:100%;height:auto;min-height:0;flex-shrink:0}
+    .mini-grid>.sample-tile-wrap>.sample-tile{display:block;width:100%;height:auto;min-height:0;padding:6px;gap:0}
+    .mini-grid .tile-preview{display:grid;position:relative;width:100%;height:auto;min-height:80px;aspect-ratio:1.55;flex:none;border-radius:9px}
+    .mini-grid .tile-preview img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+    .mini-grid .tile-copy{display:none}
+    @media(max-width:590px){
+      .mini-grid{flex:0 1 auto;align-items:flex-start;min-height:0}
+      .mini-grid>.sample-tile-wrap{flex:0 0 122px;width:122px}
+      .mini-grid>.sample-tile-wrap>.sample-tile{padding:4px}
+      .mini-grid .tile-preview{min-height:64px;aspect-ratio:1.55}
+    }
   </style>
 </head>
 <body>
@@ -1386,9 +1399,13 @@
     function thumbnail(model){
       // Khoá cache chứa toàn bộ dữ liệu khối: đổi kích thước, màu, vị trí hoặc
       // loại khối thì tự tạo ảnh mới; bản trưng bày vẫn dùng dữ liệu đã công bố.
-      if(!engine||!model.khoi.length)return '';
+      if(!model.khoi.length)return '';
       const key=signature(model);if(thumbCache.has(key))return thumbCache.get(key);
-      let result='';try{result=engine.renderThumbnail(model);}catch(err){console.warn('Không chụp được ảnh 3D thu nhỏ:',err);}
+      let result='';
+      if(engine){try{result=engine.renderThumbnail(model);}catch(err){console.warn('Không chụp được ảnh 3D thu nhỏ:',err);}}
+      // Ưu tiên ảnh Three.js. Nếu chưa có WebGL, dùng hình chiếu dự phòng dựng từ chính JSON.
+      // Khi Three.js khởi động, cache được xóa và các thẻ sẽ render ảnh thật.
+      if(!result||result==='data:,'){try{result=drawThumbnail(model);}catch(err){console.warn('Không tạo được hình chiếu dự phòng:',err);}}
       if(result&&result!=='data:,'){
         if(thumbCache.size>=80)thumbCache.delete(thumbCache.keys().next().value);
         thumbCache.set(key,result);return result;
@@ -1402,7 +1419,7 @@
     }
     function makeTile(slot,kind){
       const model=kind==='design'?slot.model:slot.display;
-      const btn=document.createElement('button');btn.type='button';btn.className='sample-tile';btn.dataset.number=sampleNumber(slot);btn.setAttribute('aria-label',`Mẫu ${sampleNumber(slot)}: ${model.ten}`);
+      const btn=document.createElement('button');btn.type='button';btn.className='sample-tile';btn.dataset.number=sampleNumber(slot);btn.setAttribute('aria-label',`Mẫu ${sampleNumber(slot)}: ${model.ten}`);if(kind==='mini')btn.title=`Mẫu ${sampleNumber(slot)}: ${model.ten}`;
       const preview=document.createElement('div');preview.className='tile-preview';const url=model.khoi.length?thumbnail(model):'';
       if(url){const img=document.createElement('img');img.src=url;img.alt=`Ảnh 3D của ${model.ten}`;preview.append(img);}
       else{
@@ -1411,11 +1428,16 @@
         if(model.khoi.length){const msg=document.createElement('span');msg.textContent=engineFailed||engine?'Chưa tải được ảnh 3D':'Đang tải ảnh 3D…';status.append(msg);}
         preview.append(status);
       }
-      const copy=document.createElement('div');copy.className='tile-copy';
-      const line=(text,cls)=>{const el=document.createElement('span');el.className=cls;el.textContent=text;copy.append(el);};
-      line(`Mẫu ${sampleNumber(slot)}`,'tile-number');line(model.ten,'tile-name');line(`${model.khoi.length} khối`,'tile-meta');
-      if(kind==='design'){const same=slot.display&&signature(slot.model)===signature(slot.display);line(same?'✓ Đã trưng bày':slot.display?'• Có chỉnh sửa mới':'• Chưa trưng bày',`tile-state${same?'':' draft'}`);}
-      btn.append(preview,copy);btn.addEventListener('click',()=>kind==='design'?openEditor(slot):openPresentation(slot));
+      btn.append(preview);
+      // Cột Mẫu khác chỉ chứa hình, tên vẫn giữ trong aria-label/title để nhận diện.
+      if(kind!=='mini'){
+        const copy=document.createElement('div');copy.className='tile-copy';
+        const line=(text,cls)=>{const el=document.createElement('span');el.className=cls;el.textContent=text;copy.append(el);};
+        line(`Mẫu ${sampleNumber(slot)}`,'tile-number');line(model.ten,'tile-name');line(`${model.khoi.length} khối`,'tile-meta');
+        if(kind==='design'){const same=slot.display&&signature(slot.model)===signature(slot.display);line(same?'✓ Đã trưng bày':slot.display?'• Có chỉnh sửa mới':'• Chưa trưng bày',`tile-state${same?'':' draft'}`);}
+        btn.append(copy);
+      }
+      btn.addEventListener('click',()=>kind==='design'?openEditor(slot):openPresentation(slot));
       const wrap=document.createElement('div');wrap.className='sample-tile-wrap';
       wrap.append(btn);
       // Chỉ hiện dấu X trong Góc thiết kế, không tạo nút xoá trong thư viện trưng bày hay các mẫu mini.
