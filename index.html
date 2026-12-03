@@ -75,11 +75,13 @@
     .explore-help{font-size:11px;color:var(--muted);margin-top:5px}
     .page.full-view .explore-help{display:none!important}
     @media(max-width:590px){.presentation .explore-tools{gap:3px;margin-top:4px}.presentation .explore-tools button{min-height:32px;font-size:10px;padding:4px 6px;flex:1 1 auto}.presentation .explore-tools .total-count{font-size:10px;margin-left:0;flex:1 1 100%}.presentation .explore-help{display:none}}
-    /* 21. Tiến độ ghép hình và pháo giấy: chỉ lớp phủ nhỏ, không cản kéo/xoay. */
+    /* 21. Tiến độ ghép hình: chỉ lớp phủ nhỏ, không cản kéo/xoay. */
     .puzzle-progress{position:absolute;top:12px;right:12px;z-index:4;pointer-events:none;background:#fffffff2;color:#28577c;border:1px solid #dbe7f3;padding:6px 12px;border-radius:14px;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
     .puzzle-progress.complete{color:#176c51;background:#e9f8efed;border-color:#bce3cc}
     .page.full-view .puzzle-progress{top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));font-size:clamp(14px,1.4vw,20px);background:#fff;border-color:#e1eee6}
     @media(max-width:590px){.puzzle-progress{font-size:12px;top:8px;right:8px;padding:4px 8px}.axes-hint{display:none}}
+    /* Chặn cuộn, gọi menu hệ thống và kéo thả ảnh gốc trong vùng tương tác 3D. */
+    .viewport,.viewport canvas{overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
     /* Nút xoá nhanh ở góc thẻ mẫu; là nút độc lập, không lồng trong nút mở mô hình. */
     .sample-tile-wrap{position:relative;display:flex;min-width:0;min-height:0}
     .sample-tile-wrap>.sample-tile{width:100%;height:100%}
@@ -114,7 +116,7 @@
     </section>
     <div class="mode-bar" id="mode-bar" hidden>
       <div class="mode-left"><button type="button" id="back-library" class="ghost">← Danh sách mẫu</button><span id="mode-label" class="mode-label"></span></div>
-      <div class="mode-right"><span id="save-indicator" class="small"></span><button type="button" id="delete-sample" class="danger">🗑 Xoá mẫu</button><button type="button" id="publish-sample" class="primary">💾 Lưu vào trưng bày</button><button type="button" id="fullscreen" class="purple" title="Chỉ hiển thị mô hình 3D. Nhấn Esc hoặc bấm/chạm đúp để trở về." hidden>⛶ Toàn màn hình</button></div>
+      <div class="mode-right"><span id="save-indicator" class="small"></span><button type="button" id="delete-sample" class="danger">🗑 Xoá mẫu</button><button type="button" id="publish-sample" class="primary">💾 Lưu vào trưng bày</button><button type="button" id="fullscreen" class="purple" title="Chỉ hiển thị mô hình 3D. Nhấn Esc hoặc giữ vùng trống rồi chọn Thoát toàn màn hình." hidden>⛶ Toàn màn hình</button></div>
     </div>
     <div class="layout" id="workspace" hidden>
       <aside class="sidebar" aria-label="Nhập JSON, ảnh mẫu và bảng chỉnh khối">
@@ -159,7 +161,7 @@
           <div id="canvas-message" class="canvas-message"><p>Đang mở không gian 3D…</p></div>
           <div class="view-hint">👆 Kéo khối · Kéo chỗ trống để xoay · Shift để nâng/hạ · Chụm hai ngón để thu phóng</div>
           <div class="focus-tools" id="focus-tools" hidden aria-label="Công cụ khám phá toàn màn hình">
-            <button type="button" data-explore="separate">🧩 Tách rời</button><button type="button" data-explore="assemble">🏠 Ráp lại</button><button type="button" data-explore="numbers" aria-pressed="false">🔢 Đánh số</button><button type="button" data-explore="lift" aria-pressed="false">↕ Nâng/hạ: Tắt</button><button type="button" data-explore="sound" aria-pressed="false">🔇 Âm thanh: Tắt</button><button type="button" id="focus-close-tools">✕ Ẩn</button><span id="focus-total" class="small" style="align-self:center;padding:0 6px">Có tất cả: 9 khối</span>
+            <button type="button" data-explore="separate">🧩 Tách rời</button><button type="button" data-explore="assemble">🏠 Ráp lại</button><button type="button" data-explore="numbers" aria-pressed="false">🔢 Đánh số</button><button type="button" data-explore="lift" aria-pressed="false">↕ Nâng/hạ: Tắt</button><button type="button" data-explore="sound" aria-pressed="false">🔇 Âm thanh: Tắt</button><button type="button" id="focus-exit">↩ Thoát toàn màn hình</button><button type="button" id="focus-close-tools">✕ Ẩn</button><span id="focus-total" class="small" style="align-self:center;padding:0 6px">Có tất cả: 9 khối</span>
           </div>
         </div>
         <div class="controls" aria-label="Điều khiển mô hình">
@@ -179,7 +181,7 @@
           <button type="button" id="export-view-json" class="ghost" hidden>⬇ Xuất JSON</button>
           <span class="total-count" id="explore-total" aria-live="polite">Có tất cả: 9 khối</span>
         </div>
-        <p class="explore-help">Kéo khối vào ô viền đứt; ô xanh báo sắp khớp. Bật Nâng/hạ hoặc giữ Shift để đổi độ cao. Toàn màn hình: T (tách), R (ráp), N (đánh số), H (nâng/hạ), M (âm thanh); giữ vùng trống để hiện công cụ.</p>
+        <p class="explore-help">Kéo khối vào ô viền đứt; ô xanh báo sắp khớp. Bật Nâng/hạ hoặc giữ Shift để đổi độ cao. Toàn màn hình: T (tách), R (ráp), N (đánh số), H (nâng/hạ), M (âm thanh); giữ vùng trống để hiện công cụ hoặc thoát toàn màn hình.</p>
         <div class="stats"><div class="stats-head"><h3>🔎 Các hình khối có trong mô hình</h3><span class="small" id="kind-count"></span></div><div id="stats-list" class="stats-list" aria-live="polite"></div></div>
       </section>
       <aside class="mini-panel" id="mini-panel" aria-label="Các mẫu trưng bày khác" hidden><h2>🧩 Mẫu khác</h2><div class="mini-grid" id="mini-grid"></div></aside>
@@ -540,16 +542,16 @@
       const b=blocks[i],base=b.cao/2;
       const normalized={x:horizontal?snapGrid(wanted.x):wanted.x,y:vertical?Math.max(base,snapGrid(wanted.y-base)+base):Math.max(base,wanted.y),z:horizontal?snapGrid(wanted.z):wanted.z};
       // Tìm ô lưới gần nhất quanh điểm thả; không đẩy khối khác sang chỗ mới.
-      const candidates=[];
+      const candidates=[],maxCorrection=Math.sqrt(3)*GRID/2+1e-6;
       for(let dx=horizontal?-2:0;dx<=(horizontal?2:0);dx++)for(let dz=horizontal?-2:0;dz<=(horizontal?2:0);dz++)for(let dy=vertical?-2:0;dy<=(vertical?2:0);dy++){
         const p={x:normalized.x+dx*GRID,y:normalized.y+dy*GRID,z:normalized.z+dz*GRID};
-        if(legalPosition(blocks,i,p)&&travelLimit(blocks,i,last,p)>=1-1e-8)candidates.push(p);
+        if(distance3(p,wanted)<=maxCorrection&&legalPosition(blocks,i,p)&&travelLimit(blocks,i,last,p)>=1-1e-8)candidates.push(p);
       }
       candidates.sort((a,b)=>Math.hypot(a.x-wanted.x,a.y-wanted.y,a.z-wanted.z)-Math.hypot(b.x-wanted.x,b.y-wanted.y,b.z-wanted.z));
       if(candidates.length)return candidates[0];
       // Nếu chật, thử hít ở vị trí hợp lệ cuối cùng; nếu vẫn không được thì trở về chỗ cũ.
       const fallback={x:horizontal?snapGrid(last.x):last.x,y:vertical?Math.max(base,snapGrid(last.y-base)+base):Math.max(base,last.y),z:horizontal?snapGrid(last.z):last.z};
-      return legalPosition(blocks,i,fallback)&&travelLimit(blocks,i,last,fallback)>=1-1e-8?fallback:legalPosition(blocks,i,last)?blockPosition(last):original;
+      return distance3(fallback,last)<=maxCorrection&&legalPosition(blocks,i,fallback)&&travelLimit(blocks,i,last,fallback)>=1-1e-8?fallback:legalPosition(blocks,i,last)?blockPosition(last):original;
     }
     /* 22. Toán học ghép hình: mỗi ô gốc là một đích độc lập, không gắn ID khối.
        So khớp loại, ba kích thước, màu; một khối chỉ lấp được một ô. */
@@ -681,20 +683,28 @@
       const viewport=$('viewport');
       const scene=new THREE.Scene();scene.background=new THREE.Color('#EDF5FD');
       const camera=new THREE.PerspectiveCamera(39,1,0.01,1000);
-      const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+      // iPad/Safari có giới hạn bộ nhớ GPU thấp hơn; giới hạn tổng số pixel, không chỉ DPR.
+      const touchDevice=(navigator.maxTouchPoints||0)>0&&(matchMedia('(any-pointer: coarse)').matches||/iPad|iPhone|Android/.test(navigator.userAgent));
+      const pixelBudget=touchDevice?1500000:4000000;
+      const safePixelRatio=(w,h)=>Math.min(window.devicePixelRatio||1,touchDevice?1.5:2,Math.sqrt(pixelBudget/Math.max(1,w*h)));
+      const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:false});
+      renderer.setPixelRatio(safePixelRatio(Math.max(1,viewport.clientWidth),Math.max(1,viewport.clientHeight)));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
       renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NoToneMapping;
       renderer.domElement.setAttribute('aria-label','Mô hình 3D. Kéo từng khối; kéo chỗ trống để xoay; giữ Shift để nâng hạ.');renderer.domElement.tabIndex=0;viewport.prepend(renderer.domElement);
       const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=0.075;controls.enableZoom=true;controls.enablePan=true;controls.autoRotate=false;controls.autoRotateSpeed=1.65;controls.minPolarAngle=0.001;controls.maxPolarAngle=Math.PI-0.001;
       const ambient=new THREE.AmbientLight(0xffffff,0.92);scene.add(ambient);
-      const sun=new THREE.DirectionalLight(0xffffff,1.75);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.00025;sun.shadow.normalBias=0.015;scene.add(sun,sun.target);
+      const sun=new THREE.DirectionalLight(0xffffff,1.75);sun.castShadow=true;sun.shadow.mapSize.set(touchDevice?1024:2048,touchDevice?1024:2048);sun.shadow.bias=-0.00025;sun.shadow.normalBias=0.015;scene.add(sun,sun.target);
       const floor=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshStandardMaterial({color:0xe5edf4,roughness:1,metalness:0}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
       const group=new THREE.Group();scene.add(group);
       const homeDirection=new THREE.Vector3(0.92,0.66,1.25).normalize();
       let nodes=[];let frameRadius=1;let center=new THREE.Vector3();
-      let lastWidth=0,lastHeight=0;
+      let lastWidth=0,lastHeight=0,contextLost=false,lastRenderTime=0;
       const canvas=renderer.domElement,raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
-      canvas.style.touchAction='none';
+      canvas.style.touchAction='none';canvas.draggable=false;
+      canvas.addEventListener('dragstart',e=>e.preventDefault());
+      // Safari cũ đôi khi vẫn bắt cuộn/chụm dù đã khai báo touch-action.
+      canvas.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault();},{passive:false});
+      for(const event of ['gesturestart','gesturechange'])canvas.addEventListener(event,e=>{if(e.cancelable)e.preventDefault();},{passive:false});
       const labels=new THREE.Group();scene.add(labels);
       // Nhóm ô trống nằm riêng: không tham gia Raycaster, camera fit, xuất JSON hay ảnh mini.
       const ghosts=new THREE.Group();scene.add(ghosts);
@@ -702,7 +712,7 @@
       let liftMode=false,soundOn=false,audioContext=null;
       try{soundOn=localStorage.getItem('hinh-khoi-3d.sound.v1')==='on';}catch{}
       let numbered=false,labelSprites=[],drag=null,motion=null,hover=null,wantedHover=-1,hoverOffset=0;
-      const touchPointers=new Map(),orbitPointers=new Set();let replayPointer=false,holdTimer=null;
+      const touchPointers=new Map(),orbitPointers=new Set();let replayPointer=false,holdTimer=null,pendingDragMove=null;
       const positionOf=b=>new THREE.Vector3(b.x,b.y,b.z);
       const clampWorld=(p,b)=>({x:clampCoord(p.x),y:Math.max(b.cao/2,clampCoord(p.y)),z:clampCoord(p.z)});
       // Lăng trụ: tam giác trong mặt y-z, extrude dọc theo x, tâm hộp bao tại gốc.
@@ -762,7 +772,7 @@
         const floorSize=Math.max(frameRadius*11,0.25);floor.scale.set(floorSize,floorSize,1);floor.position.set(center.x,-Math.max(0.00001,frameRadius*0.00025),center.z);
         const r=frameRadius;sun.position.copy(center).add(new THREE.Vector3(-3,5,4).multiplyScalar(r));sun.target.position.copy(center);sun.target.updateMatrixWorld();
         const s=sun.shadow.camera;s.left=-2.3*r;s.right=2.3*r;s.top=2.3*r;s.bottom=-2.3*r;s.near=Math.max(0.0001,0.1*r);s.far=15*r;s.updateProjectionMatrix();sun.shadow.normalBias=0.005*r;
-        camera.near=Math.max(0.00001,r/1000);camera.far=Math.max(1,r*100,camera.position.distanceTo(center)*3);camera.updateProjectionMatrix();controls.minDistance=Math.max(r*0.22,0.001);controls.maxDistance=Math.max(r*24,camera.position.distanceTo(controls.target)*1.1);
+        camera.near=Math.max(0.00001,r/1000);camera.far=Math.max(1,r*100,camera.position.distanceTo(center)*3);camera.updateProjectionMatrix();controls.minDistance=Math.min(Math.max(r*0.22,0.001),Math.max(0.001,camera.position.distanceTo(controls.target)*0.95));controls.maxDistance=Math.max(r*24,camera.position.distanceTo(controls.target)*1.1);
         return box;
       }
       function fit(direction=homeDirection){
@@ -777,11 +787,15 @@
         camera.far=Math.max(camera.far,distance*10);camera.updateProjectionMatrix();controls.minDistance=Math.min(controls.minDistance,distance*0.9);controls.maxDistance=Math.max(frameRadius*24,distance*3);controls.update();controls.enableDamping=wasDamping;controls.autoRotate=wasAuto;
       }
       function resize(refit=true){const w=viewport.clientWidth,h=viewport.clientHeight;if(!w||!h||w===lastWidth&&h===lastHeight)return;
-        const previousAspect=camera.aspect;lastWidth=w;lastHeight=h;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+        const previousAspect=camera.aspect;lastWidth=w;lastHeight=h;
+        const ratio=safePixelRatio(w,h);if(Math.abs(renderer.getPixelRatio()-ratio)>1e-6)renderer.setPixelRatio(ratio);
+        renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+        // Khi Safari đổi kích thước vùng nhìn giữa lúc kéo, lấy lại mốc từ tâm đang thấy.
+        if(drag){pendingDragMove=null;resetDragSegment(drag,{clientX:drag.clientX,clientY:drag.clientY,shiftKey:drag.shiftKey});}
         if(refit&&nodes.length&&!drag&&!motion&&!snapMotion&&(isFullView()||w/h<previousAspect)){const dir=camera.position.clone().sub(controls.target);if(dir.lengthSq())fit(dir);}
       }
       // Giữ nguyên góc nhìn khi bật/tắt toàn màn hình, chỉ thay đổi độ thu phóng.
-      function reframe(){finishMotion();cancelDrag(false);clearHover();resize(false);const dir=camera.position.clone().sub(controls.target);fit(dir.lengthSq()?dir:homeDirection);}
+      function reframe(){if(drag){resize(false);return;}finishMotion();clearHover();resize(false);const dir=camera.position.clone().sub(controls.target);fit(dir.lengthSq()?dir:homeDirection);}
       function setFocus(on){
         // Không có mặt sàn, bóng đổ trên sàn hoặc đường chân trời trong chế độ tập trung.
         floor.visible=!on;
@@ -849,8 +863,28 @@
         const depth=origin.clone().sub(camera.position).dot(camera.getWorldDirection(new THREE.Vector3()));
         return 2*Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)*Math.max(depth,0.001)/Math.max(1,canvas.clientHeight);
       }
+      function boundedPointer(e){
+        const r=canvas.getBoundingClientRect();
+        return {x:Math.max(r.left,Math.min(r.right,e.clientX)),y:Math.max(r.top,Math.min(r.bottom,e.clientY))};
+      }
+      function keepDragInView(from,to){
+        // Giữ ít nhất tâm khối trong vùng nhìn, kể cả khi ngón tay vượt ra ngoài canvas.
+        camera.updateMatrixWorld(true);
+        const outside=p=>{
+          const v=positionOf(p).project(camera);
+          if(![v.x,v.y,v.z].every(Number.isFinite))return Infinity;
+          return Math.max(0,Math.abs(v.x)-0.98,Math.abs(v.y)-0.98,Math.abs(v.z)-1);
+        };
+        const old=outside(from),next=outside(to);
+        if(next<=Math.max(0,old)+1e-8)return to;
+        if(!Number.isFinite(next)||!Number.isFinite(old)||old>0)return from;
+        let a=0,b=1;
+        for(let k=0;k<14;k++){const t=(a+b)/2;if(outside(lerpPosition(from,to,t))<=1e-8)a=t;else b=t;}
+        return lerpPosition(from,to,a);
+      }
       function resetDragSegment(d,e){
-        d.segment=nodes[d.i].position.clone();d.sx=e.clientX;d.sy=e.clientY;
+        const p=boundedPointer(e);
+        d.segment=nodes[d.i].position.clone();d.sx=p.x;d.sy=p.y;
         d.vertical=!!e.shiftKey||liftMode;d.segmentMoved=false;
         d.normal=camera.getWorldDirection(new THREE.Vector3()).normalize();
         // Shift vẫn giữ x,z cố định. Chọn mặt phẳng đứng hướng về camera.
@@ -858,11 +892,11 @@
         d.anchor=rayPoint(d.sx,d.sy,d.normal,d.segment);
       }
       function dragPosition(d,e){
-        const base=d.segment,dy=e.clientY-d.sy,scale=worldPerPixel(base);
-        const hit=rayPoint(e.clientX,e.clientY,d.normal,base);
+        const base=d.segment,pointer=boundedPointer(e),dy=pointer.y-d.sy,scale=worldPerPixel(base);
+        const hit=rayPoint(pointer.x,pointer.y,d.normal,base);
         const delta=d.anchor&&hit?hit.clone().sub(d.anchor):null;
         if(d.vertical){
-          const usable=delta&&delta.length()<=Math.max(0.1,Math.hypot(e.clientX-d.sx,dy)*scale*12);
+          const usable=delta&&delta.length()<=Math.max(0.1,Math.hypot(pointer.x-d.sx,dy)*scale*12);
           return {x:base.x,y:base.y+(usable?delta.y:-dy*scale),z:base.z};
         }
         // Hiệu hai giao điểm giữ nguyên điểm bấm trên khối, không làm khối nhảy tâm.
@@ -871,67 +905,81 @@
         return {x:p.x,y:p.y,z:p.z};
       }
       function startDrag(i,e){
-        clearHover();unlockAudio();setAuto(false);controls.enabled=false;
-        const b=current.khoi[i];drag={i,id:e.pointerId,type:e.pointerType,initial:blockPosition(b),last:blockPosition(b),wanted:blockPosition(b),x:e.clientX,y:e.clientY,moved:false,horizontal:false,lift:false};
+        clearHover();unlockAudio();setAuto(false);
+        const fixedPosition=camera.position.clone(),fixedTarget=controls.target.clone(),damping=controls.enableDamping;
+        controls.enableDamping=false;controls.update();
+        camera.position.copy(fixedPosition);controls.target.copy(fixedTarget);controls.update();controls.enableDamping=damping;
+        controls.enabled=false;pendingDragMove=null;
+        const b=current.khoi[i];drag={i,id:e.pointerId,type:e.pointerType,initial:blockPosition(b),last:blockPosition(b),wanted:blockPosition(b),x:e.clientX,y:e.clientY,clientX:e.clientX,clientY:e.clientY,shiftKey:!!e.shiftKey,moved:false,horizontal:false,lift:false};
         drag.empty=makeGhosts(i);drag.candidate=null;refreshPuzzle(false,i);
         resetDragSegment(drag,e);canvas.style.cursor='grabbing';
         try{canvas.setPointerCapture(e.pointerId);}catch{}
       }
       function moveDrag(e){
-        const d=drag;if(!d||d.id!==e.pointerId)return;
+        const d=drag;if(!d||d.id!==e.pointerId||!Number.isFinite(e.clientX)||!Number.isFinite(e.clientY))return;
+        d.clientX=e.clientX;d.clientY=e.clientY;d.shiftKey=!!e.shiftKey;
         if((!!e.shiftKey||liftMode)!==d.vertical){resetDragSegment(d,e);return;}
         if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<4&&!d.moved)return;
         d.moved=true;d.segmentMoved=true;d.lift=true;if(!d.vertical)d.horizontal=true;
-        const b=current.khoi[d.i],p=clampWorld(dragPosition(d,e),b);d.wanted=p;
+        const b=current.khoi[d.i],raw=clampWorld(dragPosition(d,e),b);if(!validOrigin(raw))return;
+        const p=keepDragInView(d.last,raw);d.wanted=p;
         // Kiểm tra va chạm suốt đoạn kéo, rồi lấy tâm THẬT đã được chặn để chiếu.
         // Không trượt theo x/z riêng lẻ: giữ hướng kéo trên mặt phẳng nhìn.
         d.last=dragSafely(current.khoi,d.i,d.last,p,false);nodes[d.i].position.copy(positionOf(d.last));
         d.candidate=nearestOnScreen(d);highlightGhost(d.candidate);
       }
+      // Gộp pointermove tốc độ cao: chỉ kiểm tra va chạm tối đa một lần mỗi khung hình.
+      function queueDragMove(e){pendingDragMove={pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY,shiftKey:!!e.shiftKey};}
+      function flushDragMove(){const e=pendingDragMove;pendingDragMove=null;if(e)moveDrag(e);}
       function refreshAfterMovement(i=-1){
         if(mode==='edit'){const open=Array.from($('editor-list').children).findIndex(el=>el.open);renderEditor(i>=0?i:open);}
-        updateStats();
+        if(mode==='edit')updateStats();
       }
-      let lastBlockTap=null;
       /* 24. Hít ô: trượt 250 ms, nhún bằng co nhẹ (không nảy xuyên khối), rồi báo tiến độ. */
       function beginSnap(d,candidate){
         const b=current.khoi[d.i],node=nodes[d.i],slot=candidate.slot;
         node.rotation.y=THREE.MathUtils.degToRad(slot.xoay_y);
         const path=[node.position.clone(),...candidate.path.map(positionOf)],lengths=[];let total=0;
         for(let k=1;k<path.length;k++){total+=path[k-1].distanceTo(path[k]);lengths.push(total);}
-        snapMotion={i:d.i,node,path,lengths,total,to:positionOf(slot),target:blockOrigin(slot),start:performance.now()};
+        snapMotion={i:d.i,node,path,lengths,total,to:positionOf(slot),target:blockOrigin(slot),quiet:!!candidate.quiet,duration:candidate.quiet?140:250,start:performance.now()};
         // Không khóa OrbitControls trong hoạt cảnh hít. Người học xoay ngay được.
         controls.enabled=true;setAuto(false);
       }
       function finishSnap(){
         if(!snapMotion)return;const m=snapMotion;snapMotion=null;
         m.node.position.copy(m.to);m.node.rotation.y=THREE.MathUtils.degToRad(m.target.xoay_y);m.node.scale.setScalar(1);m.node.material.emissiveIntensity=0;
-        Object.assign(current.khoi[m.i],m.target);controls.enabled=true;updateBounds();refreshAfterMovement(m.i);refreshPuzzle(true);playClick();
+        Object.assign(current.khoi[m.i],m.target);controls.enabled=true;updateBounds();refreshAfterMovement(m.i);refreshPuzzle(true);if(!m.quiet)playClick();
       }
       function tickSnap(now){
         if(!snapMotion)return;const m=snapMotion,elapsed=Math.max(0,now-m.start);
-        const t=Math.min(1,elapsed/250),ease=1-(1-t)**3;
+        const t=Math.min(1,elapsed/m.duration),ease=1-(1-t)**3;
         const traveled=ease*m.total;let k=m.lengths.findIndex(v=>v>=traveled);
         if(k<0)k=m.lengths.length-1;
         const before=k>0?m.lengths[k-1]:0,span=m.lengths[k]-before;
         m.node.position.lerpVectors(m.path[k],m.path[k+1],span>1e-9?Math.min(1,Math.max(0,(traveled-before)/span)):1);
-        if(elapsed>=250){const q=Math.min(1,(elapsed-250)/120),pulse=Math.sin(Math.PI*q);m.node.scale.setScalar(1-.045*pulse);m.node.material.emissive.copy(m.node.material.color);m.node.material.emissiveIntensity=.15*pulse;}
-        if(elapsed>=370)finishSnap();
+        if(!m.quiet&&elapsed>=m.duration){const q=Math.min(1,(elapsed-m.duration)/120),pulse=Math.sin(Math.PI*q);m.node.scale.setScalar(1-.045*pulse);m.node.material.emissive.copy(m.node.material.color);m.node.material.emissiveIntensity=.15*pulse;}
+        if(elapsed>=m.duration+(m.quiet?0:120))finishSnap();
       }
       function releaseDragCapture(id){try{if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);}catch{}}
-      function cancelDrag(commit=false,keepCapture=false){
-        const d=drag;drag=null;controls.enabled=true;canvas.style.cursor='grab';
+      function cancelDrag(commit=false,keepCapture=false,allowSnap=true){
+        const d=drag;drag=null;pendingDragMove=null;controls.enabled=true;canvas.style.cursor='grab';
         if(!d)return;
         try{
           const b=current.khoi[d.i];let p=d.initial;
-          const candidate=commit&&d.moved&&b?nearestOnScreen(d):null;
+          const candidate=commit&&allowSnap&&d.moved&&b?nearestOnScreen(d):null;
           clearGhosts();
           if(candidate){beginSnap(d,candidate);if(keepCapture)finishSnap();}
           else{
-            if(commit&&d.moved&&b)p=snapPosition(current.khoi,d.i,d.last,d.last,d.initial,d.horizontal,d.lift);
-            if(nodes[d.i])nodes[d.i].position.copy(positionOf(p));
-            if(commit&&d.moved&&b){Object.assign(b,p);updateBounds();refreshAfterMovement(d.i);}
-            refreshPuzzle(commit&&d.moved);
+            if(commit&&d.moved&&b)p=allowSnap?snapPosition(current.khoi,d.i,d.last,d.last,d.initial,d.horizontal,d.lift):blockPosition(d.last);
+            // Nếu điểm lưới nằm ngoài khung, giữ vị trí hợp lệ cuối. Không nhảy sang lưới xa.
+            if(commit&&d.moved&&distance3(keepDragInView(d.last,p),p)>1e-6)p=blockPosition(d.last);
+            if(commit&&d.moved&&b&&allowSnap&&distance3(p,d.last)>1e-6){
+              beginSnap(d,{slot:{...b,...p},path:[p],quiet:true});if(keepCapture)finishSnap();
+            }else{
+              if(nodes[d.i])nodes[d.i].position.copy(positionOf(p));
+              if(commit&&d.moved&&b){Object.assign(b,p);updateBounds();refreshAfterMovement(d.i);}
+              refreshPuzzle(commit&&d.moved);
+            }
           }
         }finally{
           // Chỉ giữ capture khi chuyển quyền trực tiếp cho OrbitControls để chụm hai ngón.
@@ -953,11 +1001,11 @@
         if(e.pointerType==='touch')rememberTouch(e);
         clearHold();if(motion)finishMotion();
         if(e.pointerType==='touch'&&touchPointers.size>1){
-          clearHover();lastBlockTap=null;
+          clearHover();
           if(drag){
             const id=drag.id,first=touchPointers.get(id);
             // Không chốt một ngón đang đặt vào ô thành thao tác mới khi chụm hai ngón.
-            cancelDrag(true,!!first);
+            cancelDrag(true,!!first,false);
             if(first){
               replayPointer=true;orbitPointers.add(id);
               try{canvas.dispatchEvent(new PointerEvent('pointerdown',{...first,bubbles:true,cancelable:true,composed:true}));}
@@ -980,47 +1028,43 @@
       canvas.addEventListener('pointermove',e=>{
         if(e.pointerType==='touch'&&touchPointers.has(e.pointerId))rememberTouch(e);
         if(holdStart&&holdStart.id===e.pointerId&&Math.hypot(e.clientX-holdStart.x,e.clientY-holdStart.y)>8)clearHold();
-        if(drag?.id===e.pointerId){e.preventDefault();e.stopImmediatePropagation();moveDrag(e);return;}
+        if(drag?.id===e.pointerId){e.preventDefault();e.stopImmediatePropagation();queueDragMove(e);return;}
         if(e.pointerType==='mouse'&&!e.buttons&&!motion&&!snapMotion)requestHover(hitIndex(e));else if(e.buttons||touchPointers.size)clearHover();
       },true);
       canvas.addEventListener('pointerup',e=>{
         clearHold();touchPointers.delete(e.pointerId);orbitPointers.delete(e.pointerId);
         if(drag?.id!==e.pointerId){if(!drag)controls.enabled=true;return;}
-        const d=drag;
-        // Tính cả tọa độ cuối cùng của thao tác, kể cả khi trình duyệt gộp pointermove.
-        moveDrag(e);const tapped=!d.moved;
+        // Chốt điểm pointermove cuối, không nhảy tới tọa độ pointerup bất thường do Safari trả về.
+        flushDragMove();
         e.preventDefault();e.stopImmediatePropagation();cancelDrag(true);
-        if(d.type==='touch'&&tapped&&isFullView()){
-          const t=performance.now();if(lastBlockTap&&t-lastBlockTap.t<350&&Math.hypot(e.clientX-lastBlockTap.x,e.clientY-lastBlockTap.y)<35){lastBlockTap=null;toggleFocus();}else lastBlockTap={t,x:e.clientX,y:e.clientY};
-        }else lastBlockTap=null;
       },true);
       canvas.addEventListener('pointercancel',e=>{
-        clearHold();touchPointers.delete(e.pointerId);orbitPointers.delete(e.pointerId);lastBlockTap=null;
-        if(drag?.id===e.pointerId){cancelDrag(false);e.stopImmediatePropagation();}
+        clearHold();touchPointers.delete(e.pointerId);orbitPointers.delete(e.pointerId);
+        if(drag?.id===e.pointerId){cancelDrag(true,false,false);e.stopImmediatePropagation();}
         if(!drag)controls.enabled=true;clearHover();
       },true);
       canvas.addEventListener('lostpointercapture',e=>{
-        if(drag?.id===e.pointerId)cancelDrag(false);
+        if(drag?.id===e.pointerId)cancelDrag(true,false,false);
         orbitPointers.delete(e.pointerId);touchPointers.delete(e.pointerId);
         if(!drag)controls.enabled=true;clearHold();
       });
       canvas.addEventListener('pointerleave',e=>{
-        // Rời khung: kết thúc kéo ở vị trí hợp lệ cuối và luôn trả quyền xoay.
-        if(drag?.id===e.pointerId){touchPointers.delete(e.pointerId);cancelDrag(true);}
+        // Nếu còn giữ pointer capture, tiếp tục kéo đến khi thả; nếu mất capture, giữ điểm cuối.
+        if(drag?.id===e.pointerId){if(canvas.hasPointerCapture(e.pointerId))return;touchPointers.delete(e.pointerId);cancelDrag(true,false,false);}
         if(!drag)controls.enabled=true;clearHover();clearHold();
       });
       // Dự phòng khi setPointerCapture không thành công hoặc thao tác kết thúc ngoài canvas.
       function outsideEnd(e,commit){
         if(e.target===canvas)return;
         touchPointers.delete(e.pointerId);orbitPointers.delete(e.pointerId);
-        if(drag?.id===e.pointerId)cancelDrag(commit);
+        if(drag?.id===e.pointerId)cancelDrag(true,false,false);
         if(!drag)controls.enabled=true;clearHold();
       }
       window.addEventListener('pointerup',e=>outsideEnd(e,true));
       window.addEventListener('pointercancel',e=>outsideEnd(e,false));
       canvas.addEventListener('wheel',()=>{if(!drag)clearHover();},{passive:true});
       canvas.addEventListener('contextmenu',e=>e.preventDefault());
-      window.addEventListener('blur',()=>{cancelDrag(false);touchPointers.clear();orbitPointers.clear();controls.enabled=true;clearHover();clearHold();});
+      window.addEventListener('blur',()=>{cancelDrag(true,false,false);touchPointers.clear();orbitPointers.clear();controls.enabled=true;clearHover();clearHold();});
 
       /* 19. Đánh số nổi bằng sprite, dùng Quicksand Bold, không tham gia va chạm. */
       function clearLabels(){for(const sprite of labelSprites){sprite.removeFromParent();sprite.material.map?.dispose();sprite.material.dispose();}labelSprites=[];}
@@ -1137,9 +1181,21 @@
       // ResizeObserver giữ đúng tỉ lệ khung trên máy tính và màn hình nhỏ.
       camera.position.set(4,4,6);controls.update();resize();rebuild(true);
       if('ResizeObserver'in window)new ResizeObserver(()=>resize()).observe(viewport);else window.addEventListener('resize',()=>resize());
-      renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();$('canvas-message').hidden=false;$('canvas-message').querySelector('p').textContent='Không gian 3D bị gián đoạn. Hãy tải lại trang.';});
-      renderer.domElement.addEventListener('webglcontextrestored',()=>{$('canvas-message').hidden=true;});
-      renderer.setAnimationLoop(now=>{if($('workspace').hidden)return;tickMotion(now);tickSnap(now);tickHover(now);if(!motion&&!drag)controls.update();updateLabels();renderer.render(scene,camera);});
+      renderer.domElement.addEventListener('webglcontextlost',e=>{
+        e.preventDefault();contextLost=true;cancelDrag(true,false,false);finishMotion();clearHover();clearHold();controls.enabled=true;
+        $('canvas-message').hidden=false;$('canvas-message').querySelector('p').textContent='Đồ họa 3D đang khôi phục. Nếu chưa hiện lại, hãy tải lại trang.';
+      });
+      renderer.domElement.addEventListener('webglcontextrestored',()=>{
+        contextLost=false;renderer.shadowMap.needsUpdate=true;resize(false);$('canvas-message').hidden=true;
+        if(!$('workspace').hidden)renderer.render(scene,camera);
+      });
+      renderer.setAnimationLoop(now=>{
+        if(contextLost||$('workspace').hidden||document.hidden)return;
+        flushDragMove();tickMotion(now);tickSnap(now);tickHover(now);if(!motion&&!drag)controls.update();
+        // Giảm tải khi đứng yên trên thiết bị cảm ứng, kéo khối vẫn ưu tiên phản hồi nhanh.
+        if(touchDevice&&!drag&&!snapMotion&&!motion&&now-lastRenderTime<1000/40)return;
+        lastRenderTime=now;updateLabels();renderer.render(scene,camera);
+      });
       return {rebuild,updateBlock,setView,capture,reframe,setFocus,renderThumbnail,separate,assemble,toggleNumbers,toggleSound,toggleLift,finish:(commit=false)=>{finishMotion();cancelDrag(commit);finishMotion();clearHover();},refresh:()=>{resize(false);setView('home');},stop:()=>{finishMotion();cancelDrag(false);clearGhosts();clearHover();clearHold();setAuto(false);},toggleAuto:()=>setAuto(!controls.autoRotate)};
     }
 
@@ -1398,7 +1454,7 @@
       const changed=focusWasOn!==on;focusWasOn=on;$('focus-tools').hidden=true;
       // CSS đã chuyển sang khung lớn trước khi đo canvas và đưa camera tới gần.
       // Đo lại sau hai khung hình để xử lý cả Fullscreen API và iPad.
-      if(mode==='presentation'){
+      if(changed&&mode==='presentation'){
         engine?.setFocus(on);
         requestAnimationFrame(()=>requestAnimationFrame(()=>{if(mode==='presentation'&&isFullView()===on)engine?.reframe();}));
       }
@@ -1495,31 +1551,7 @@
     document.addEventListener('keydown',e=>{
       if(e.key==='Escape'&&isFullView()&&!focusChanging){e.preventDefault();toggleFocus();}
     });
-    // Bấm đúp bằng chuột hoặc chạm đúp bằng ngón tay để trở về, không cần nút nổi.
-    // Không coi thao tác kéo xoay hoặc chụm hai ngón là thao tác thoát.
-    $('viewport').addEventListener('dblclick',e=>{if(isFullView()&&(!e.pointerType||e.pointerType==='mouse')){e.preventDefault();toggleFocus();}});
-    let lastTap=null,touchStart=null;
-    const touchIds=new Set();
-    $('viewport').addEventListener('pointerdown',e=>{
-      if(e.pointerType!=='touch'||e.target.closest?.('#focus-tools'))return;
-      touchIds.add(e.pointerId);
-      if(!isFullView()||touchIds.size!==1){touchStart=null;lastTap=null;return;}
-      touchStart={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()};
-    });
-    $('viewport').addEventListener('pointermove',e=>{
-      if(touchStart?.id===e.pointerId&&Math.hypot(e.clientX-touchStart.x,e.clientY-touchStart.y)>12){touchStart=null;lastTap=null;}
-    });
-    $('viewport').addEventListener('pointercancel',e=>{touchIds.delete(e.pointerId);touchStart=null;lastTap=null;});
-    $('viewport').addEventListener('pointerup',e=>{
-      if(e.pointerType!=='touch')return;
-      touchIds.delete(e.pointerId);
-      const tap=touchStart;touchStart=null;
-      if(!isFullView()||!tap||tap.id!==e.pointerId||touchIds.size||performance.now()-tap.t>300)return;
-      const now=performance.now();
-      if(lastTap&&now-lastTap.t<350&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<40){lastTap=null;toggleFocus();}
-      else lastTap={x:e.clientX,y:e.clientY,t:now};
-    });
-
+    // Chỉ thoát chế độ tập trung bằng Esc hoặc nút trong bảng công cụ hiện khi giữ vùng trống.
     /* 09. Khởi động. Nếu CDN/WebGL lỗi, bảng chỉnh và JSON vẫn dùng được. */
     $('auto-rotate').addEventListener('click',()=>engine?.toggleAuto());$('home-view').addEventListener('click',()=>engine?.setView('home'));
     document.querySelectorAll('[data-view]').forEach(btn=>btn.addEventListener('click',()=>engine?.setView(btn.dataset.view)));
@@ -1527,6 +1559,7 @@
     function explore(action){if(!engine)return;if(action==='separate')engine.separate();else if(action==='assemble')engine.assemble();else if(action==='numbers')engine.toggleNumbers();else if(action==='sound')engine.toggleSound();else if(action==='lift')engine.toggleLift();$('focus-tools').hidden=true;}
     document.querySelectorAll('[data-explore]').forEach(btn=>btn.addEventListener('click',()=>explore(btn.dataset.explore)));
     $('focus-close-tools').addEventListener('click',()=>$('focus-tools').hidden=true);
+    $('focus-exit').addEventListener('click',()=>{if(isFullView())toggleFocus();});
     document.addEventListener('keydown',e=>{if(!isFullView()||e.ctrlKey||e.metaKey||e.altKey||e.repeat||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const action={t:'separate',r:'assemble',n:'numbers',h:'lift',m:'sound'}[e.key.toLowerCase()];if(action){e.preventDefault();explore(action);}});
     loadLibrary();current=validateModel(HOUSE);openLibrary('gallery');
     async function start3D(){
