@@ -86,6 +86,16 @@
     @keyframes confetti-fall{0%{opacity:1;transform:translate3d(0,0,0) rotate(0)}85%{opacity:.95}100%{opacity:0;transform:translate3d(var(--drift),var(--fall),0) rotate(var(--spin))}}
     @media(prefers-reduced-motion:reduce){.puzzle-congrats{animation:none}.confetti-piece{display:none}}
     @media(max-width:590px){.puzzle-progress{font-size:12px;top:8px;right:8px;padding:4px 8px}.axes-hint{display:none}}
+    /* Nút xoá nhanh ở góc thẻ mẫu; là nút độc lập, không lồng trong nút mở mô hình. */
+    .sample-tile-wrap{position:relative;display:flex;min-width:0;min-height:0}
+    .sample-tile-wrap>.sample-tile{width:100%;height:100%}
+    .sample-tile-wrap>.tile-delete,.viewer-heading-actions>.tile-delete{display:grid;place-items:center;width:44px;height:44px;min-height:44px;flex:none;padding:0;border-radius:50%;font-size:26px;line-height:1;font-weight:700;background:#fff6f6;color:#b72f45;border:1px solid #edc7cf;box-shadow:0 2px 8px #23354b16}
+    .sample-tile-wrap>.tile-delete{position:absolute;top:9px;right:9px;z-index:2}
+    .sample-tile-wrap>.tile-delete:hover,.viewer-heading-actions>.tile-delete:hover{background:#b72f45;color:#fff;transform:none}
+    .viewer-heading-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:none}
+    .mini-grid .sample-tile-wrap>.tile-delete{top:5px;right:5px}
+    .page.full-view .tile-delete{display:none!important}
+    @media(max-width:590px){.mini-grid .sample-tile-wrap{flex:0 0 105px;min-width:0}.mini-grid .sample-tile-wrap>.sample-tile{flex:none;width:100%;height:100%}.sample-tile-wrap>.tile-delete{top:5px;right:5px}}
   </style>
 </head>
 <body>
@@ -147,7 +157,7 @@
         </section>
       </aside>
       <section class="card viewer" aria-labelledby="viewer-title">
-        <div class="viewer-heading"><div><div class="eyebrow">Khám phá mô hình</div><h2 id="viewer-title">Ngôi nhà</h2></div><span id="total-pill" class="model-pill">9 khối</span></div>
+        <div class="viewer-heading"><div><div class="eyebrow">Khám phá mô hình</div><h2 id="viewer-title">Ngôi nhà</h2></div><div class="viewer-heading-actions"><span id="total-pill" class="model-pill">9 khối</span><button type="button" class="tile-delete" id="delete-view-sample" aria-label="Xoá mô hình đang xem" title="Xoá mô hình đang xem">×</button></div></div>
         <div class="viewport" id="viewport" aria-label="Khung mô hình ba chiều. Kéo khối để di chuyển; kéo chỗ trống để xoay.">
           <img id="fallback-picture" class="fallback-picture" alt="Hình xem trước mô hình" hidden>
           <div class="axes-hint">↔ x: ngang · ↑ y: cao · z: sâu</div>
@@ -1365,7 +1375,11 @@
       const line=(text,cls)=>{const el=document.createElement('span');el.className=cls;el.textContent=text;copy.append(el);};
       line(`Mẫu ${sampleNumber(slot)}`,'tile-number');line(model.ten,'tile-name');line(`${model.khoi.length} khối`,'tile-meta');
       if(kind==='design'){const same=slot.display&&signature(slot.model)===signature(slot.display);line(same?'✓ Đã trưng bày':slot.display?'• Có chỉnh sửa mới':'• Chưa trưng bày',`tile-state${same?'':' draft'}`);}
-      btn.append(preview,copy);btn.addEventListener('click',()=>kind==='design'?openEditor(slot):openPresentation(slot));return btn;
+      btn.append(preview,copy);btn.addEventListener('click',()=>kind==='design'?openEditor(slot):openPresentation(slot));
+      const wrap=document.createElement('div');wrap.className='sample-tile-wrap';
+      const del=document.createElement('button');del.type='button';del.className='tile-delete';del.textContent='×';del.title='Xoá mẫu';del.setAttribute('aria-label',`Xoá Mẫu ${sampleNumber(slot)}: ${model.ten}`);
+      del.addEventListener('click',e=>{e.stopPropagation();deleteSlot(slot);});
+      wrap.append(btn,del);return wrap;
     }
     function renderLibrary(){
       const isDesign=mode==='design',grid=$('library-grid');grid.replaceChildren();
@@ -1444,11 +1458,31 @@
       engine?.finish(true);activeSlot.display=copyModel(current);const saved=storeLibrary();refreshSaveIndicator();
       showStatus(saved?`Mẫu ${sampleNumber(activeSlot)} đã lưu vào Góc trưng bày.`:`Mẫu ${sampleNumber(activeSlot)} đã đưa vào trưng bày trong phiên này. Hãy xuất JSON vì trình duyệt không lưu được.`,saved?'success':'warning','edit-status');
     });
-    $('delete-sample').addEventListener('click',()=>{
-      if(mode!=='edit'||!activeSlot)return;
-      if(!window.confirm(`Xoá Mẫu ${sampleNumber(activeSlot)} khỏi cả Góc thiết kế và Góc trưng bày?`))return;
-      rememberImage(null);slots=slots.filter(s=>s!==activeSlot);storeLibrary();openLibrary('design');
-    });
+    // Xoá một mẫu từ mọi vị trí, chỉ trên trình duyệt hiện tại.
+    function deleteSlot(slot){
+      if(!slot||!slots.includes(slot))return false;
+      const label=slot.model.ten;
+      if(!window.confirm(`Xoá Mẫu ${sampleNumber(slot)} – ${label} khỏi cả Góc thiết kế và Góc trưng bày trên thiết bị này?\n\nBạn có chắc muốn xoá không?`))return false;
+      // Lưu thành công danh sách mới trước khi xoá ảnh; không làm mất dữ liệu nếu trình duyệt chặn lưu.
+      const previous=slots;
+      slots=slots.filter(s=>s!==slot);
+      if(!storeLibrary()){
+        slots=previous;
+        window.alert('Chưa xoá mẫu vì trình duyệt không lưu được thay đổi. Hãy sao lưu rồi thử lại.');
+        return false;
+      }
+      imageCache.delete(slot.number);
+      try{localStorage.removeItem(IMAGE_PREFIX+slot.number);}catch(err){console.warn('Không xoá được ảnh mẫu:',err);}
+      thumbCache.clear();
+      if(activeSlot===slot)openLibrary(mode==='edit'?'design':'gallery');
+      else if(mode==='presentation'){
+        $('mode-label').textContent=`Mẫu ${sampleNumber(activeSlot)}`;
+        renderMini();
+      }else renderLibrary();
+      return true;
+    }
+    $('delete-sample').addEventListener('click',()=>{if(mode==='edit')deleteSlot(activeSlot);});
+    $('delete-view-sample').addEventListener('click',()=>deleteSlot(activeSlot));
     let focusChanging=false;
     async function toggleFocus(){
       if(mode!=='presentation'||focusChanging)return;
