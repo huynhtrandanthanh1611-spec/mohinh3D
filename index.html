@@ -157,7 +157,7 @@
         </section>
       </aside>
       <section class="card viewer" aria-labelledby="viewer-title">
-        <div class="viewer-heading"><div><div class="eyebrow">Khám phá mô hình</div><h2 id="viewer-title">Ngôi nhà</h2></div><div class="viewer-heading-actions"><span id="total-pill" class="model-pill">9 khối</span><button type="button" class="tile-delete" id="delete-view-sample" aria-label="Xoá mô hình đang xem" title="Xoá mô hình đang xem">×</button></div></div>
+        <div class="viewer-heading"><div><div class="eyebrow">Khám phá mô hình</div><h2 id="viewer-title">Ngôi nhà</h2></div><div class="viewer-heading-actions"><span id="total-pill" class="model-pill">9 khối</span><button type="button" class="tile-delete" id="delete-view-sample" hidden aria-label="Xoá mô hình đang xem" title="Xoá mô hình đang xem">×</button></div></div>
         <div class="viewport" id="viewport" aria-label="Khung mô hình ba chiều. Kéo khối để di chuyển; kéo chỗ trống để xoay.">
           <img id="fallback-picture" class="fallback-picture" alt="Hình xem trước mô hình" hidden>
           <div class="axes-hint">↔ x: ngang · ↑ y: cao · z: sâu</div>
@@ -1377,9 +1377,14 @@
       if(kind==='design'){const same=slot.display&&signature(slot.model)===signature(slot.display);line(same?'✓ Đã trưng bày':slot.display?'• Có chỉnh sửa mới':'• Chưa trưng bày',`tile-state${same?'':' draft'}`);}
       btn.append(preview,copy);btn.addEventListener('click',()=>kind==='design'?openEditor(slot):openPresentation(slot));
       const wrap=document.createElement('div');wrap.className='sample-tile-wrap';
-      const del=document.createElement('button');del.type='button';del.className='tile-delete';del.textContent='×';del.title='Xoá mẫu';del.setAttribute('aria-label',`Xoá Mẫu ${sampleNumber(slot)}: ${model.ten}`);
-      del.addEventListener('click',e=>{e.stopPropagation();deleteSlot(slot);});
-      wrap.append(btn,del);return wrap;
+      wrap.append(btn);
+      // Chỉ hiện dấu X trong Góc thiết kế, không tạo nút xoá trong thư viện trưng bày hay các mẫu mini.
+      if(kind==='design'){
+        const del=document.createElement('button');del.type='button';del.className='tile-delete';del.textContent='×';del.title='Xoá mẫu';del.setAttribute('aria-label',`Xoá Mẫu ${sampleNumber(slot)}: ${model.ten}`);
+        del.addEventListener('click',e=>{e.stopPropagation();deleteSlot(slot);});
+        wrap.append(del);
+      }
+      return wrap;
     }
     function renderLibrary(){
       const isDesign=mode==='design',grid=$('library-grid');grid.replaceChildren();
@@ -1433,7 +1438,7 @@
       $('library').hidden=true;$('workspace').hidden=false;$('mode-bar').hidden=false;document.querySelector('.sidebar').hidden=!editing;$('mini-panel').hidden=editing;$('footer').hidden=!editing;
       $('page').classList.toggle('presentation',!editing);setNav(editing);
       $('mode-label').textContent=`Mẫu ${sampleNumber(slot)}${editing?' · Thiết kế':''}`;
-      $('back-library').textContent=editing?'← Danh sách thiết kế':'← Tất cả mẫu';$('publish-sample').hidden=!editing;$('delete-sample').hidden=!editing;$('save-indicator').hidden=!editing;$('fullscreen').hidden=editing;$('export-view-json').hidden=editing;
+      $('back-library').textContent=editing?'← Danh sách thiết kế':'← Tất cả mẫu';$('publish-sample').hidden=!editing;$('delete-sample').hidden=!editing;$('delete-view-sample').hidden=!editing;$('save-indicator').hidden=!editing;$('fullscreen').hidden=editing;$('export-view-json').hidden=editing;
       document.querySelector('.viewer-heading .eyebrow').textContent=editing?'Xem trước mô hình':'Khám phá mô hình';
     }
     function openEditor(slot){
@@ -1458,9 +1463,9 @@
       engine?.finish(true);activeSlot.display=copyModel(current);const saved=storeLibrary();refreshSaveIndicator();
       showStatus(saved?`Mẫu ${sampleNumber(activeSlot)} đã lưu vào Góc trưng bày.`:`Mẫu ${sampleNumber(activeSlot)} đã đưa vào trưng bày trong phiên này. Hãy xuất JSON vì trình duyệt không lưu được.`,saved?'success':'warning','edit-status');
     });
-    // Xoá một mẫu từ mọi vị trí, chỉ trên trình duyệt hiện tại.
+    // Xoá mẫu chỉ trong Góc thiết kế, chỉ trên trình duyệt hiện tại.
     function deleteSlot(slot){
-      if(!slot||!slots.includes(slot))return false;
+      if((mode!=='design'&&mode!=='edit')||!slot||!slots.includes(slot))return false;
       const label=slot.model.ten;
       if(!window.confirm(`Xoá Mẫu ${sampleNumber(slot)} – ${label} khỏi cả Góc thiết kế và Góc trưng bày trên thiết bị này?\n\nBạn có chắc muốn xoá không?`))return false;
       // Lưu thành công danh sách mới trước khi xoá ảnh; không làm mất dữ liệu nếu trình duyệt chặn lưu.
@@ -1482,7 +1487,7 @@
       return true;
     }
     $('delete-sample').addEventListener('click',()=>{if(mode==='edit')deleteSlot(activeSlot);});
-    $('delete-view-sample').addEventListener('click',()=>deleteSlot(activeSlot));
+    $('delete-view-sample').addEventListener('click',()=>{if(mode==='edit')deleteSlot(activeSlot);});
     let focusChanging=false;
     async function toggleFocus(){
       if(mode!=='presentation'||focusChanging)return;
