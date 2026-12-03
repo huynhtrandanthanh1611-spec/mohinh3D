@@ -79,12 +79,6 @@
     .puzzle-progress{position:absolute;top:12px;right:12px;z-index:4;pointer-events:none;background:#fffffff2;color:#28577c;border:1px solid #dbe7f3;padding:6px 12px;border-radius:14px;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
     .puzzle-progress.complete{color:#176c51;background:#e9f8efed;border-color:#bce3cc}
     .page.full-view .puzzle-progress{top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));font-size:clamp(14px,1.4vw,20px);background:#fff;border-color:#e1eee6}
-    .puzzle-celebration{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:8}
-    .puzzle-congrats{position:absolute;top:clamp(48px,9%,95px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);padding:12px 20px;text-align:center;border-radius:18px;background:#e8f8ed;color:#176c51;box-shadow:0 6px 24px #155d3922;font-size:clamp(16px,2.2vw,29px);animation:congrats-in .28s ease-out both}
-    .confetti-piece{position:absolute;top:-22px;left:var(--left);width:var(--w);height:var(--h);border-radius:2px;background:var(--color);animation:confetti-fall var(--time) var(--delay) ease-in both}
-    @keyframes congrats-in{from{opacity:0;transform:translate(-50%,-10px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
-    @keyframes confetti-fall{0%{opacity:1;transform:translate3d(0,0,0) rotate(0)}85%{opacity:.95}100%{opacity:0;transform:translate3d(var(--drift),var(--fall),0) rotate(var(--spin))}}
-    @media(prefers-reduced-motion:reduce){.puzzle-congrats{animation:none}.confetti-piece{display:none}}
     @media(max-width:590px){.puzzle-progress{font-size:12px;top:8px;right:8px;padding:4px 8px}.axes-hint{display:none}}
     /* Nút xoá nhanh ở góc thẻ mẫu; là nút độc lập, không lồng trong nút mở mô hình. */
     .sample-tile-wrap{position:relative;display:flex;min-width:0;min-height:0}
@@ -162,7 +156,6 @@
           <img id="fallback-picture" class="fallback-picture" alt="Hình xem trước mô hình" hidden>
           <div class="axes-hint">↔ x: ngang · ↑ y: cao · z: sâu</div>
           <div id="puzzle-progress" class="puzzle-progress" role="status" aria-live="polite" aria-atomic="true">Đã ghép: 0 / 0 khối</div>
-          <div id="puzzle-celebration" class="puzzle-celebration" hidden><div id="confetti-pieces" aria-hidden="true"></div></div>
           <div id="canvas-message" class="canvas-message"><p>Đang mở không gian 3D…</p></div>
           <div class="view-hint">👆 Kéo khối · Kéo chỗ trống để xoay · Shift để nâng/hạ · Chụm hai ngón để thu phóng</div>
           <div class="focus-tools" id="focus-tools" hidden aria-label="Công cụ khám phá toàn màn hình">
@@ -705,7 +698,7 @@
       const labels=new THREE.Group();scene.add(labels);
       // Nhóm ô trống nằm riêng: không tham gia Raycaster, camera fit, xuất JSON hay ảnh mini.
       const ghosts=new THREE.Group();scene.add(ghosts);
-      let ghostNodes=new Map(),snapMotion=null,puzzleFilled=0,celebrationTimer=null;
+      let ghostNodes=new Map(),snapMotion=null;
       let liftMode=false,soundOn=false,audioContext=null;
       try{soundOn=localStorage.getItem('hinh-khoi-3d.sound.v1')==='on';}catch{}
       let numbered=false,labelSprites=[],drag=null,motion=null,hover=null,wantedHover=-1,hoverOffset=0;
@@ -750,19 +743,10 @@
       function highlightGhost(candidate){
         for(const [j,n] of ghostNodes){const on=candidate?.j===j;n.material.color.set(on?0x31c76c:current.khoi[j].mau);n.material.opacity=on?.34:.20;n.children[0].material.color.set(on?0x159447:0x647b96);n.children[0].material.opacity=on?1:.82;n.children[0].material.depthTest=!on;}
       }
-      function clearCelebration(){clearTimeout(celebrationTimer);celebrationTimer=null;$('puzzle-celebration').hidden=true;$('confetti-pieces').replaceChildren();}
-      function celebratePuzzle(){
-        clearCelebration();if($('workspace').hidden)return;
-        const colors=['#F2CE4E','#37BA81','#51A7E7','#E96E8F','#A38AE8','#FF974C'];const holder=$('confetti-pieces');
-        for(let i=0;i<38;i++){const p=document.createElement('span');p.className='confetti-piece';const r=()=>Math.random();
-          for(const [key,val] of Object.entries({'--left':`${r()*100}%`,'--w':`${6+r()*7}px`,'--h':`${8+r()*12}px`,'--color':colors[i%colors.length],'--time':`${1.25+r()*.45}s`,'--delay':`${r()*.22}s`,'--drift':`${(r()-.5)*160}px`,'--spin':`${(r()-.5)*1000}deg`,'--fall':`${viewport.clientHeight+42}px`}))p.style.setProperty(key,val);
-          holder.append(p);
-        }$('puzzle-celebration').hidden=false;celebrationTimer=setTimeout(clearCelebration,2000);
-      }
+      // Chỉ cập nhật bộ đếm khi ghép, không lời khen hoặc pháo giấy.
       function refreshPuzzle(celebrate=false,omit=-1){
-        const total=current.khoi.length,n=slotOccupancy(current,omit).filter(i=>i>=0).length,finished=total>0&&n===total;
-        paintPuzzleCount(n,total);if(!finished)clearCelebration();
-        if(celebrate&&finished&&puzzleFilled<total)celebratePuzzle();puzzleFilled=n;
+        const total=current.khoi.length,n=slotOccupancy(current,omit).filter(i=>i>=0).length;
+        paintPuzzleCount(n,total);
       }
       // Tiếng tách tạo tại máy, không tải tệp âm thanh. Mặc định tắt; nhớ lựa chọn.
       function syncSound(){document.querySelectorAll('[data-explore="sound"]').forEach(b=>{b.setAttribute('aria-pressed',String(soundOn));b.textContent=soundOn?'🔊 Âm thanh: Bật':'🔇 Âm thanh: Tắt';});}
@@ -807,7 +791,7 @@
         reframe();
         renderer.render(scene,camera);
       }
-      function rebuild(shouldFit=true){finishMotion();cancelDrag(false);clearHover();clearGhosts();clearCelebration();clearLabels();nodes.forEach(disposeBlock);nodes=current.khoi.map(b=>{const node=createBlock(b);group.add(node);return node;});updateBounds();refreshPuzzle(false);if(numbered)makeLabels();if(shouldFit)fit();}
+      function rebuild(shouldFit=true){finishMotion();cancelDrag(false);clearHover();clearGhosts();clearLabels();nodes.forEach(disposeBlock);nodes=current.khoi.map(b=>{const node=createBlock(b);group.add(node);return node;});updateBounds();refreshPuzzle(false);if(numbered)makeLabels();if(shouldFit)fit();}
       function updateBlock(index,b,prop){
         finishMotion();cancelDrag(false);clearHover();const node=nodes[index];if(!node){rebuild(false);return;}
         if(prop==='mau')node.material.color.set(b.mau);
@@ -887,7 +871,7 @@
         return {x:p.x,y:p.y,z:p.z};
       }
       function startDrag(i,e){
-        clearHover();clearCelebration();unlockAudio();setAuto(false);controls.enabled=false;
+        clearHover();unlockAudio();setAuto(false);controls.enabled=false;
         const b=current.khoi[i];drag={i,id:e.pointerId,type:e.pointerType,initial:blockPosition(b),last:blockPosition(b),wanted:blockPosition(b),x:e.clientX,y:e.clientY,moved:false,horizontal:false,lift:false};
         drag.empty=makeGhosts(i);drag.candidate=null;refreshPuzzle(false,i);
         resetDragSegment(drag,e);canvas.style.cursor='grabbing';
@@ -1083,7 +1067,7 @@
       }
       function animateTo(positions,celebrate=false){
         if(!positions?.length||positions.length!==nodes.length)return;
-        finishMotion();cancelDrag(true);finishMotion();clearHover();clearGhosts();clearCelebration();setAuto(false);
+        finishMotion();cancelDrag(true);finishMotion();clearHover();clearGhosts();setAuto(false);
         const box=boundsFor(positions),size=box.getSize(new THREE.Vector3()),target=box.getCenter(new THREE.Vector3());
         const vertical=THREE.MathUtils.degToRad(camera.fov)/2,horizontal=Math.atan(Math.tan(vertical)*camera.aspect),r=Math.max(0.01,size.length()/2);
         const dir=camera.position.clone().sub(controls.target).normalize();if(!dir.lengthSq())dir.copy(homeDirection);
@@ -1156,7 +1140,7 @@
       renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();$('canvas-message').hidden=false;$('canvas-message').querySelector('p').textContent='Không gian 3D bị gián đoạn. Hãy tải lại trang.';});
       renderer.domElement.addEventListener('webglcontextrestored',()=>{$('canvas-message').hidden=true;});
       renderer.setAnimationLoop(now=>{if($('workspace').hidden)return;tickMotion(now);tickSnap(now);tickHover(now);if(!motion&&!drag)controls.update();updateLabels();renderer.render(scene,camera);});
-      return {rebuild,updateBlock,setView,capture,reframe,setFocus,renderThumbnail,separate,assemble,toggleNumbers,toggleSound,toggleLift,finish:(commit=false)=>{finishMotion();cancelDrag(commit);finishMotion();clearHover();},refresh:()=>{resize(false);setView('home');},stop:()=>{finishMotion();cancelDrag(false);clearGhosts();clearCelebration();clearHover();clearHold();setAuto(false);},toggleAuto:()=>setAuto(!controls.autoRotate)};
+      return {rebuild,updateBlock,setView,capture,reframe,setFocus,renderThumbnail,separate,assemble,toggleNumbers,toggleSound,toggleLift,finish:(commit=false)=>{finishMotion();cancelDrag(commit);finishMotion();clearHover();},refresh:()=>{resize(false);setView('home');},stop:()=>{finishMotion();cancelDrag(false);clearGhosts();clearHover();clearHold();setAuto(false);},toggleAuto:()=>setAuto(!controls.autoRotate)};
     }
 
     /* 10. Quản lý các mẫu, tự lưu bản nháp và lưu bản trưng bày độc lập. */
