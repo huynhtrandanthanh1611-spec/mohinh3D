@@ -196,6 +196,20 @@
       .page.full-view .puzzle-progress{top:calc(max(10px,env(safe-area-inset-top)) + 54px);right:max(10px,env(safe-area-inset-right));min-height:30px}
       .page.full-view .classification-panel,.page.full-view .focus-model-panel{top:calc(max(10px,env(safe-area-inset-top)) + 94px)}
     }
+      /* Thao tác tách/ráp nhanh: cùng hàng với hai nút đếm khi toàn màn hình. */
+    .focus-count-actions .focus-assembly-button{position:static;flex:none;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;min-width:46px;min-height:46px;padding:0;border-radius:13px;font-size:23px;line-height:1;border:1px solid #dbe5ef;box-shadow:0 2px 10px #23395410;touch-action:manipulation}
+    .focus-count-actions .focus-separate{background:#f1ebfd;color:#6944b9}
+    .focus-count-actions .focus-assemble{background:#e8f5ed;color:#176c51}
+    .focus-count-actions .focus-assembly-button:hover:not(:disabled){transform:none}
+    /* Màn hình hẹp: đưa các bộ đếm xuống hàng hai, tránh đè lên bốn nút và menu. */
+    @media(max-width:760px){
+      .focus-count-actions{max-width:none}
+      .focus-total-result{position:absolute;top:52px;left:0;font-size:12px;min-height:30px;padding:5px 8px}
+    }
+    @media(max-width:520px){
+      .page.full-view .puzzle-progress{top:calc(max(10px,env(safe-area-inset-top)) + 54px);right:max(10px,env(safe-area-inset-right));min-height:30px;font-size:12px;padding:4px 8px}
+      .page.full-view .classification-panel,.page.full-view .focus-model-panel{top:calc(max(10px,env(safe-area-inset-top)) + 94px)}
+    }
   </style>
 </head>
 <body>
@@ -268,9 +282,11 @@
             <button type="button" data-explore="separate">🧩 Tách rời</button><button type="button" data-explore="assemble">🏠 Ráp lại</button><button type="button" data-explore="numbers" aria-pressed="false">🔢 Đánh số</button><button type="button" data-explore="lift" aria-pressed="false">↕ Nâng/hạ: Tắt</button><button type="button" data-explore="sound" aria-pressed="false">🔇 Âm thanh: Tắt</button><button type="button" id="focus-exit">↩ Thoát toàn màn hình</button><button type="button" id="focus-close-tools">✕ Ẩn</button><span id="focus-total" class="small" style="align-self:center;padding:0 6px">Có tất cả: 9 khối</span>
           </div>
         </div>
-        <div class="focus-count-actions" aria-label="Công cụ đếm">
+        <div class="focus-count-actions" aria-label="Công cụ đếm và tách ráp">
           <button type="button" id="focus-count-toggle" class="focus-count-toggle count-icon-button" aria-label="Phân loại và đếm" aria-controls="classification-panel" aria-expanded="false" title="Phân loại và đếm" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.3"/><circle cx="17.5" cy="6.5" r="3.5"/><path d="M6.5 13l4 7H2.5zM14 15h7M14 19h7"/></svg></button>
           <button type="button" id="focus-total-toggle" class="total-count-toggle count-icon-button" data-3d data-explore="numbers" aria-label="Đếm tổng số khối" aria-pressed="false" title="Đếm tổng số khối" disabled><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l3-3v12M3 18h6M12 8c0-3 7-3 7 0 0 2-2 4-7 10h7M23 6h6l-4 5c5-1 7 7 0 7l-2-.5"/></svg></button>
+          <button type="button" id="focus-separate" class="focus-assembly-button focus-separate count-icon-button" data-3d data-explore="separate" aria-label="Tách rời" title="Tách rời" disabled>🧩</button>
+          <button type="button" id="focus-assemble" class="focus-assembly-button focus-assemble count-icon-button" data-3d data-explore="assemble" aria-label="Ráp lại" title="Ráp lại" disabled>🏠</button>
           <output id="focus-total-result" class="focus-total-result" aria-live="polite" hidden>Tổng: 0 khối</output>
         </div>
         <aside id="classification-panel" class="classification-panel" aria-labelledby="classification-title" hidden>
