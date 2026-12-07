@@ -172,6 +172,30 @@
     .classification-summary span{flex:1;min-width:90px}
     .classification-clear{font-size:12px;min-height:32px;padding:5px 9px;background:white;border-color:#cbdaf0}
     .classification-instruction{font-size:12px;color:var(--muted);flex:none}
+      /* Hai biểu tượng nhỏ gọn: phân loại theo nhóm và đếm tổng.
+       Đếm tổng dùng cùng trạng thái đánh số cũ, không tạo lớp số thứ hai. */
+    .page:not(.full-view) .focus-count-actions{display:none!important}
+    .focus-count-actions{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:12;display:flex;align-items:center;gap:8px;max-width:calc(100% - 255px);touch-action:manipulation}
+    .focus-count-actions .focus-count-toggle,.focus-count-actions .total-count-toggle{position:static;flex:none;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;min-width:46px;min-height:46px;padding:0;border-radius:13px;background:#fff;color:#29457a;border:1px solid #dbe5ef;box-shadow:0 2px 10px #23395410}
+    .count-icon-button svg{display:block;width:24px;height:24px;flex:none}
+    .total-count-toggle svg{width:29px;height:24px}
+    .count-icon-button:hover:not(:disabled){transform:none}
+    .focus-count-actions .focus-count-toggle[aria-expanded="true"],.focus-count-actions .total-count-toggle[aria-pressed="true"],.stats-head .total-count-toggle[aria-pressed="true"]{background:#e2f0ff;color:#214f9e;border-color:#9ebce4}
+    .focus-total-result{font-size:14px;min-height:38px;display:inline-flex;align-items:center;white-space:nowrap;padding:7px 11px;background:#fff;color:#29457a;border:1px solid #dbe5ef;border-radius:11px;font-variant-numeric:tabular-nums}
+    .inline-count-actions{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px}
+    .inline-count-actions .count-icon-button{width:38px;height:38px;min-height:38px;padding:0;border-radius:10px;background:#edf3fc;color:#29457a;border:1px solid #dbe5ef;flex:none}
+    .inline-count-actions .count-icon-button[aria-expanded="true"]{background:#e2f0ff;color:#214f9e;border-color:#9ebce4}
+    .inline-total-result{font-size:12px;color:#29457a;white-space:nowrap}
+    @media(max-width:590px){
+      .focus-count-actions{max-width:none;gap:6px}
+      .focus-total-result{position:absolute;top:52px;left:0;font-size:12px;min-height:30px;padding:5px 8px}
+      .inline-count-actions .count-icon-button{width:34px;height:34px;min-height:34px}
+      .inline-count-actions .count-icon-button svg{width:22px;height:22px}
+    }
+    @media(max-width:365px){
+      .page.full-view .puzzle-progress{top:calc(max(10px,env(safe-area-inset-top)) + 54px);right:max(10px,env(safe-area-inset-right));min-height:30px}
+      .page.full-view .classification-panel,.page.full-view .focus-model-panel{top:calc(max(10px,env(safe-area-inset-top)) + 94px)}
+    }
   </style>
 </head>
 <body>
@@ -244,9 +268,11 @@
             <button type="button" data-explore="separate">🧩 Tách rời</button><button type="button" data-explore="assemble">🏠 Ráp lại</button><button type="button" data-explore="numbers" aria-pressed="false">🔢 Đánh số</button><button type="button" data-explore="lift" aria-pressed="false">↕ Nâng/hạ: Tắt</button><button type="button" data-explore="sound" aria-pressed="false">🔇 Âm thanh: Tắt</button><button type="button" id="focus-exit">↩ Thoát toàn màn hình</button><button type="button" id="focus-close-tools">✕ Ẩn</button><span id="focus-total" class="small" style="align-self:center;padding:0 6px">Có tất cả: 9 khối</span>
           </div>
         </div>
-        <button type="button" id="focus-count-toggle" class="focus-count-toggle" aria-label="Phân loại và đếm" aria-controls="classification-panel" aria-expanded="false" title="Phân loại và đếm" hidden>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.3"/><circle cx="17.5" cy="6.5" r="3.5"/><path d="M6.5 13l4 7H2.5zM14 15h7M14 19h7"/></svg><span>Phân loại và đếm</span>
-        </button>
+        <div class="focus-count-actions" aria-label="Công cụ đếm">
+          <button type="button" id="focus-count-toggle" class="focus-count-toggle count-icon-button" aria-label="Phân loại và đếm" aria-controls="classification-panel" aria-expanded="false" title="Phân loại và đếm" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.3"/><circle cx="17.5" cy="6.5" r="3.5"/><path d="M6.5 13l4 7H2.5zM14 15h7M14 19h7"/></svg></button>
+          <button type="button" id="focus-total-toggle" class="total-count-toggle count-icon-button" data-3d data-explore="numbers" aria-label="Đếm tổng số khối" aria-pressed="false" title="Đếm tổng số khối" disabled><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l3-3v12M3 18h6M12 8c0-3 7-3 7 0 0 2-2 4-7 10h7M23 6h6l-4 5c5-1 7 7 0 7l-2-.5"/></svg></button>
+          <output id="focus-total-result" class="focus-total-result" aria-live="polite" hidden>Tổng: 0 khối</output>
+        </div>
         <aside id="classification-panel" class="classification-panel" aria-labelledby="classification-title" hidden>
           <div class="classification-head"><h2 id="classification-title">Phân loại và đếm</h2><button type="button" id="classification-close" class="ghost">Ẩn</button></div>
           <p id="classification-instruction" class="classification-instruction">Chọn một loại khối.</p>
@@ -277,7 +303,7 @@
           <span class="total-count" id="explore-total" aria-live="polite">Có tất cả: 9 khối</span>
         </div>
         <p class="explore-help">Kéo khối vào ô viền đứt; ô xanh báo sắp khớp. Bật Nâng/hạ hoặc giữ Shift để đổi độ cao. Toàn màn hình: T (tách), R (ráp), N (đánh số), H (nâng/hạ), M (âm thanh); giữ vùng trống để hiện công cụ hoặc thoát toàn màn hình.</p>
-        <div class="stats"><div class="stats-head"><h3>🔎 Các hình khối có trong mô hình</h3><button type="button" id="classification-toggle" class="classification-trigger" aria-controls="classification-panel" aria-expanded="false">Phân loại và đếm</button><span class="small" id="kind-count"></span></div><div id="stats-list" class="stats-list" aria-live="polite"></div></div>
+        <div class="stats"><div class="stats-head"><h3>🔎 Các hình khối có trong mô hình</h3><span class="inline-count-actions"><button type="button" id="classification-toggle" class="classification-trigger count-icon-button" aria-label="Phân loại và đếm" title="Phân loại và đếm" aria-controls="classification-panel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.3"/><circle cx="17.5" cy="6.5" r="3.5"/><path d="M6.5 13l4 7H2.5zM14 15h7M14 19h7"/></svg></button><button type="button" id="inline-total-toggle" class="total-count-toggle count-icon-button" data-3d data-explore="numbers" aria-label="Đếm tổng số khối" aria-pressed="false" title="Đếm tổng số khối" disabled><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l3-3v12M3 18h6M12 8c0-3 7-3 7 0 0 2-2 4-7 10h7M23 6h6l-4 5c5-1 7 7 0 7l-2-.5"/></svg></button><output id="inline-total-result" class="inline-total-result" aria-live="polite" hidden>Tổng: 0 khối</output></span><span class="small" id="kind-count"></span></div><div id="stats-list" class="stats-list" aria-live="polite"></div></div>
       </section>
       <aside class="mini-panel" id="mini-panel" aria-label="Các mẫu trưng bày khác" hidden><h2>🧩 Mẫu khác</h2><div class="mini-grid" id="mini-grid"></div></aside>
     </div>
@@ -635,6 +661,7 @@
     /* 06. Bảng chỉnh khối: cập nhật dữ liệu và mô hình ngay khi nhập. */
     function updateStats(){
       $('viewer-title').textContent=current.ten;$('total-pill').textContent=`${current.khoi.length} khối`;$('explore-total').textContent=$('focus-total').textContent=`Có tất cả: ${current.khoi.length} khối`;
+      for(const id of ['focus-total-result','inline-total-result'])$(id).textContent=`Tổng: ${current.khoi.length} khối`;
       const counts={};for(const b of current.khoi){const type=blockType(b);counts[type]=(counts[type]||0)+1;}
       const list=$('stats-list');list.replaceChildren();
       for(const [type,name] of Object.entries(TYPES))if(counts[type]){
@@ -1056,7 +1083,7 @@
         reframe();
         renderer.render(scene,camera);
       }
-      function rebuild(shouldFit=true){finishMotion();cancelDrag(false);clearHover();clearGhosts();clearLabels();nodes.forEach(disposeBlock);nodes=current.khoi.map(b=>{const node=createBlock(b);group.add(node);return node;});updateBounds();refreshPuzzle(false);makeLabels();if(shouldFit)fit();}
+      function rebuild(shouldFit=true){finishMotion();cancelDrag(false);clearHover();clearGhosts();clearLabels();nodes.forEach(disposeBlock);nodes=current.khoi.map(b=>{const node=createBlock(b);group.add(node);return node;});updateBounds();refreshPuzzle(false);syncNumberButtons();makeLabels();if(shouldFit)fit();}
       function updateBlock(index,b,prop){
         finishMotion();cancelDrag(false);clearHover();const node=nodes[index];if(!node){rebuild(false);return;}
         if(prop==='mau')node.material.color.set(b.mau);
@@ -1348,10 +1375,20 @@
       }
       function syncNumberButtons(){
         const all=numbered&&!classificationMode;
-        document.querySelectorAll('[data-explore="numbers"]').forEach(b=>{b.setAttribute('aria-pressed',String(all));b.textContent=all?'🔢 Ẩn số':'🔢 Đánh số';});
+        document.querySelectorAll('[data-explore="numbers"]').forEach(b=>{
+          b.setAttribute('aria-pressed',String(all));
+          if(b.classList.contains('total-count-toggle')){
+            const label=all?'Ẩn số và tổng số khối':'Đếm tổng số khối';
+            b.setAttribute('aria-label',label);b.title=label;
+          }else b.textContent=all?'🔢 Ẩn số':'🔢 Đánh số';
+        });
+        for(const id of ['focus-total-result','inline-total-result']){
+          const el=$(id);el.hidden=!all;el.textContent=`Tổng: ${current.khoi.length} khối`;
+        }
       }
       function refreshClassificationNumbers(){numbered=false;syncNumberButtons();makeLabels();}
       function toggleNumbers(){
+        closeFocusModels();
         if(classificationMode){resetClassification();numbered=true;}else numbered=!numbered;
         syncNumberButtons();makeLabels();
       }
