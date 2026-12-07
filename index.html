@@ -296,16 +296,19 @@
     const MAX_DIM = 10000;
     const MAX_COORD = 10000;
     const HOUSE = {ten:'Ngôi nhà',khoi:[
-      {loai:'hop',rong:1,cao:1,sau:1.2,x:-2,y:0.5,z:0,mau:'#F2E05A'},
-      {loai:'hop',rong:1,cao:1,sau:1.2,x:-1,y:0.5,z:0,mau:'#1BA6DF'},
-      {loai:'hop',rong:1,cao:1,sau:1.2,x:0,y:0.5,z:0,mau:'#F2E05A'},
-      {loai:'hop',rong:1,cao:1,sau:1.2,x:1,y:0.5,z:0,mau:'#1BA6DF'},
-      {loai:'hop',rong:1,cao:1,sau:1.2,x:2,y:0.5,z:0,mau:'#F2E05A'},
+      {loai:'lapphuong',rong:1,cao:1,sau:1,x:-2,y:0.5,z:0,mau:'#F2E05A'},
+      {loai:'lapphuong',rong:1,cao:1,sau:1,x:-1,y:0.5,z:0,mau:'#1BA6DF'},
+      {loai:'lapphuong',rong:1,cao:1,sau:1,x:0,y:0.5,z:0,mau:'#F2E05A'},
+      {loai:'lapphuong',rong:1,cao:1,sau:1,x:1,y:0.5,z:0,mau:'#1BA6DF'},
+      {loai:'lapphuong',rong:1,cao:1,sau:1,x:2,y:0.5,z:0,mau:'#F2E05A'},
       {loai:'hop',rong:2,cao:0.8,sau:0.9,x:-1,y:1.4,z:0,mau:'#E8413A'},
       {loai:'hop',rong:2,cao:0.8,sau:0.9,x:1,y:1.4,z:0,mau:'#E8413A'},
       {loai:'hop',rong:1.8,cao:0.8,sau:0.8,x:0,y:2.2,z:0,mau:'#F2E05A'},
       {loai:'langtru_tamgiac',rong:2.8,cao:0.9,sau:1,x:0,y:3.05,z:0,mau:'#E8413A'}
     ]};
+    // Nhận diện đúng bộ Ngôi nhà cũ: 5 khối đáy từng có chiều sâu 1,2.
+    // Chỉ sửa bộ mẫu trùng hình học gốc, giữ các mẫu do giáo viên tự thiết kế.
+    const LEGACY_HOUSE_KEY=houseGeometryKey(HOUSE.khoi.map((b,i)=>i<5?{...b,loai:'hop',sau:1.2}:b));
     const TOWER = {ten:'Tháp khối lập phương',khoi:[]};
     const towerColors=['#64B5F6','#F5D65E','#75CBA1','#E8849A'];
     // 4 khối dưới, 2 khối giữa, 1 khối trên: các tâm cách nhau đúng một cạnh.
@@ -322,7 +325,7 @@
       CASTLE.khoi.push({loai:'non',rong:1.3,cao:1.1,sau:1.3,x,y:2.75,z,mau:'#A477D8'});
     }
     // 5 mẫu được nhập nguyên dữ liệu từ bộ JSON của giáo viên (03/12/2026).
-    const PUBLISHED_MODELS=[{"ten":"Ngôi nhà","khoi":[{"loai":"hop","rong":1,"cao":1,"sau":1.2,"x":-2,"y":0.5,"z":0,"mau":"#F2E05A"},{"loai":"hop","rong":1,"cao":1,"sau":1.2,"x":-1,"y":0.5,"z":0,"mau":"#1BA6DF"},{"loai":"hop","rong":1,"cao":1,"sau":1.2,"x":0,"y":0.5,"z":0,"mau":"#F2E05A"},{"loai":"hop","rong":1,"cao":1,"sau":1.2,"x":1,"y":0.5,"z":0,"mau":"#1BA6DF"},{"loai":"hop","rong":1,"cao":1,"sau":1.2,"x":2,"y":0.5,"z":0,"mau":"#F2E05A"},{"loai":"hop","rong":2,"cao":0.8,"sau":0.9,"x":-1,"y":1.4,"z":0,"mau":"#E8413A"},{"loai":"hop","rong":2,"cao":0.8,"sau":0.9,"x":1,"y":1.4,"z":0,"mau":"#E8413A"},{"loai":"hop","rong":1.8,"cao":0.8,"sau":0.8,"x":0,"y":2.2,"z":0,"mau":"#F2E05A"},{"loai":"langtru_tamgiac","rong":2.8,"cao":0.9,"sau":1,"x":0,"y":3.05,"z":0,"mau":"#E8413A"}]},{"ten":"Chữ T H C","khoi":[{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-6,"y":2.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-5,"y":2.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-4,"y":2.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-5,"y":1.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-5,"y":0.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-1,"y":0.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-1,"y":1.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-1,"y":2.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":0,"y":1.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":1,"y":0.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":1,"y":1.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":1,"y":2.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":4,"y":0.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":4,"y":1.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":4,"y":2.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":5,"y":2.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":5,"y":0.5,"z":0,"mau":"#F5E663"}]},{"ten":"Hình A (4 khối)","khoi":[{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-0.5,"y":0.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":0.5,"y":0.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-0.5,"y":1.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":0.5,"y":1.5,"z":0,"mau":"#F5E663"}]},{"ten":"Hình 6 khối","khoi":[{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-1,"y":0.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":0,"y":0.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":1,"y":0.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-1,"y":1.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":0,"y":1.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":1,"y":1.5,"z":0,"mau":"#F5E663"}]},{"ten":"Hình 8 khối","khoi":[{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-0.5,"y":0.5,"z":0.5,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":0.5,"y":0.5,"z":0.5,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-0.5,"y":1.5,"z":0.5,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":0.5,"y":1.5,"z":0.5,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-0.5,"y":0.5,"z":-0.5,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":0.5,"y":0.5,"z":-0.5,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-0.5,"y":1.5,"z":-0.5,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":0.5,"y":1.5,"z":-0.5,"mau":"#F5E663"}]}];
+    const PUBLISHED_MODELS=[{"ten":"Ngôi nhà","khoi":[{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-2,"y":0.5,"z":0,"mau":"#F2E05A"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-1,"y":0.5,"z":0,"mau":"#1BA6DF"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":0,"y":0.5,"z":0,"mau":"#F2E05A"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":1,"y":0.5,"z":0,"mau":"#1BA6DF"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":2,"y":0.5,"z":0,"mau":"#F2E05A"},{"loai":"hop","rong":2,"cao":0.8,"sau":0.9,"x":-1,"y":1.4,"z":0,"mau":"#E8413A"},{"loai":"hop","rong":2,"cao":0.8,"sau":0.9,"x":1,"y":1.4,"z":0,"mau":"#E8413A"},{"loai":"hop","rong":1.8,"cao":0.8,"sau":0.8,"x":0,"y":2.2,"z":0,"mau":"#F2E05A"},{"loai":"langtru_tamgiac","rong":2.8,"cao":0.9,"sau":1,"x":0,"y":3.05,"z":0,"mau":"#E8413A"}]},{"ten":"Chữ T H C","khoi":[{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-6,"y":2.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-5,"y":2.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-4,"y":2.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-5,"y":1.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-5,"y":0.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-1,"y":0.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-1,"y":1.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-1,"y":2.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":0,"y":1.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":1,"y":0.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":1,"y":1.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":1,"y":2.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":4,"y":0.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":4,"y":1.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":4,"y":2.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":5,"y":2.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":5,"y":0.5,"z":0,"mau":"#F5E663"}]},{"ten":"Hình A (4 khối)","khoi":[{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-0.5,"y":0.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":0.5,"y":0.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-0.5,"y":1.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":0.5,"y":1.5,"z":0,"mau":"#F5E663"}]},{"ten":"Hình 6 khối","khoi":[{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-1,"y":0.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":0,"y":0.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":1,"y":0.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-1,"y":1.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":0,"y":1.5,"z":0,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":1,"y":1.5,"z":0,"mau":"#F5E663"}]},{"ten":"Hình 8 khối","khoi":[{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-0.5,"y":0.5,"z":0.5,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":0.5,"y":0.5,"z":0.5,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-0.5,"y":1.5,"z":0.5,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":0.5,"y":1.5,"z":0.5,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-0.5,"y":0.5,"z":-0.5,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":0.5,"y":0.5,"z":-0.5,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":-0.5,"y":1.5,"z":-0.5,"mau":"#F5E663"},{"loai":"lapphuong","rong":1,"cao":1,"sau":1,"x":0.5,"y":1.5,"z":-0.5,"mau":"#F5E663"}]}];
     // Giữ hai mẫu có sẵn khác; Ngôi nhà trong bộ mới trùng với mẫu cũ.
     const SAMPLES={...Object.fromEntries(PUBLISHED_MODELS.map((m,i)=>['published'+i,m])),tower:TOWER,castle:CASTLE};
     const PUBLISHED_KEY='hinh-khoi-3d.published.20261203.v1';
@@ -367,6 +370,24 @@
     const blockOrigin=b=>({...blockPosition(b),xoay_y:validAngle(b.xoay_y)?b.xoay_y:0});
     // Vị trí gốc lưu cùng mẫu, tương thích dữ liệu cũ chưa có trường này.
     const validOrigin=p=>p&&['x','y','z'].every(k=>typeof p[k]==='number'&&Number.isFinite(p[k])&&Math.abs(p[k])<=MAX_COORD);
+    // Hai loại hộp có cùng geometry; xác định loại theo ba kích thước thực,
+    // không chỉ dựa vào nhãn "loai" nhập trong JSON. Dung sai rất nhỏ cho số thực.
+    function blockType(b){
+      if(b.loai!=='hop'&&b.loai!=='lapphuong')return b.loai;
+      const max=Math.max(b.rong,b.cao,b.sau),min=Math.min(b.rong,b.cao,b.sau);
+      return max-min<=max*1e-8?'lapphuong':'hop';
+    }
+    function houseGeometryKey(blocks,origins){
+      return blocks.map((b,i)=>{
+        const p=origins?.[i]||b;
+        return JSON.stringify([b.loai,b.rong,b.cao,b.sau,p.x,p.y,p.z,b.mau.toUpperCase(),p.xoay_y??b.xoay_y??0]);
+      }).sort().join('|');
+    }
+    function repairLegacyHouse(blocks,origins){
+      if(blocks.length!==9||houseGeometryKey(blocks,origins)!==LEGACY_HOUSE_KEY)return false;
+      for(const b of blocks)if(b.loai==='hop'&&b.rong===1&&b.cao===1&&b.sau===1.2){b.loai='lapphuong';b.sau=1;}
+      return true;
+    }
     function validateModel(obj,{allowEmpty=true}={}) {
       if(!obj||typeof obj!=='object'||Array.isArray(obj)) throw new Error('JSON phải là một đối tượng chứa tên và danh sách khối.');
       if(typeof obj.ten!=='string'||!obj.ten.trim()||obj.ten.trim().length>120) throw new Error('Tên mô hình (ten) phải là chữ, dài từ 1 đến 120 ký tự.');
@@ -385,6 +406,8 @@
         return {loai:b.loai,rong:b.rong,cao:b.cao,sau:b.sau,x:b.x,y:b.y,z:b.z,mau:b.mau.toUpperCase(),xoay_y:angle};
       });
       const vi_tri_goc=blocks.map((b,i)=>{const p=obj.vi_tri_goc?.[i];return validOrigin(p)?{...blockPosition(p),xoay_y:validAngle(p.xoay_y)?p.xoay_y:b.xoay_y}:blockOrigin(b);});
+      repairLegacyHouse(blocks,vi_tri_goc);
+      for(const b of blocks)b.loai=blockType(b);
       return {ten:obj.ten.trim(),khoi:blocks,vi_tri_goc};
     }
     function parseModelText(raw,options={}) {
@@ -506,7 +529,7 @@
     function classifyBlocks(blocks){
       const groups=new Map();
       for(const b of blocks){
-        const type=b.loai,hex=b.mau.toUpperCase();
+        const type=blockType(b),hex=b.mau.toUpperCase();
         if(!groups.has(type))groups.set(type,{type,count:0,colors:new Map()});
         const g=groups.get(type);g.count++;g.colors.set(hex,(g.colors.get(hex)||0)+1);
       }
@@ -525,7 +548,7 @@
       const result=[];
       blocks.forEach((b,index)=>{
         const match=filtered
-          ?!!choice&&b.loai===choice.type&&(choice.hex===null||b.mau.toUpperCase()===choice.hex)
+          ?!!choice&&blockType(b)===choice.type&&(choice.hex===null||b.mau.toUpperCase()===choice.hex)
           :allNumbers;
         if(match)result.push({index,number:result.length+1});
       });
@@ -533,7 +556,7 @@
     }
     function syncClassificationSelection(){
       const blocks=current?.khoi||[];
-      if(expandedType&&!blocks.some(b=>b.loai===expandedType)){expandedType=null;classificationChoice=null;}
+      if(expandedType&&!blocks.some(b=>blockType(b)===expandedType)){expandedType=null;classificationChoice=null;}
       if(classificationChoice&&!numberAssignments(blocks,false,true,classificationChoice).length)classificationChoice=null;
     }
     function chooseClassificationType(type){
@@ -612,7 +635,7 @@
     /* 06. Bảng chỉnh khối: cập nhật dữ liệu và mô hình ngay khi nhập. */
     function updateStats(){
       $('viewer-title').textContent=current.ten;$('total-pill').textContent=`${current.khoi.length} khối`;$('explore-total').textContent=$('focus-total').textContent=`Có tất cả: ${current.khoi.length} khối`;
-      const counts={};for(const b of current.khoi)counts[b.loai]=(counts[b.loai]||0)+1;
+      const counts={};for(const b of current.khoi){const type=blockType(b);counts[type]=(counts[type]||0)+1;}
       const list=$('stats-list');list.replaceChildren();
       for(const [type,name] of Object.entries(TYPES))if(counts[type]){
         const el=document.createElement('span');el.className='stat';el.textContent=`${name}: ${counts[type]}`;list.append(el);
@@ -634,7 +657,7 @@
       current.khoi.forEach((b,i)=>{
         const card=document.createElement('details');card.className='block-card';card.open=i===openIndex;
         const summary=document.createElement('summary');const swatch=document.createElement('span');swatch.className='swatch';swatch.style.backgroundColor=b.mau;
-        const text=document.createElement('span');text.className='block-label';text.textContent=`${i+1}. ${TYPES[b.loai]}`;
+        const text=document.createElement('span');text.className='block-label';text.textContent=`${i+1}. ${TYPES[blockType(b)]}`;
         const arrow=document.createElement('span');arrow.className='block-arrow';arrow.textContent='⌄';arrow.setAttribute('aria-hidden','true');summary.append(swatch,text,arrow);card.append(summary);
         const body=document.createElement('div');body.className='block-body';
         const type=document.createElement('select');for(const [value,name] of Object.entries(TYPES)){const opt=document.createElement('option');opt.value=value;opt.textContent=name;type.append(opt);}type.value=b.loai;
@@ -651,7 +674,7 @@
             const side=prop==='loai'?b.rong:value;
             for(const p of ['rong','cao','sau']){b[p]=side;if(p!==prop&&numericInputs[p])numericInputs[p].value=String(side);}
           }
-          text.textContent=`${i+1}. ${TYPES[b.loai]}`;swatch.style.backgroundColor=b.mau;updateStats();engine?.updateBlock(i,b,prop);hideEditStatus();
+          text.textContent=`${i+1}. ${TYPES[blockType(b)]}`;swatch.style.backgroundColor=b.mau;updateStats();engine?.updateBlock(i,b,prop);hideEditStatus();
         }
         type.addEventListener('change',()=>applyEdit('loai',type.value));color.addEventListener('input',()=>applyEdit('mau',color.value.toUpperCase()));
         function numberField(prop,label,dimension=false){
@@ -785,7 +808,7 @@
        So khớp loại, ba kích thước, màu; một khối chỉ lấp được một ô. */
     const MAGNET_PIXELS=60, MAGNET_RADIUS_3D=1.5, SLOT_EPS=0.0001;
     const distance3=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
-    const sameShape=(a,b)=>a.loai===b.loai&&a.mau.toUpperCase()===b.mau.toUpperCase()&&['rong','cao','sau'].every(k=>Math.abs(a[k]-b[k])<=1e-7*Math.max(1,a[k],b[k]));
+    const sameShape=(a,b)=>blockType(a)===blockType(b)&&a.mau.toUpperCase()===b.mau.toUpperCase()&&['rong','cao','sau'].every(k=>Math.abs(a[k]-b[k])<=1e-7*Math.max(1,a[k],b[k]));
     const slotShape=(model,j)=>({...model.khoi[j],...model.vi_tri_goc[j],xoay_y:model.vi_tri_goc[j].xoay_y??model.khoi[j].xoay_y});
     function sameOrientation(a,b){
       const square=Math.abs(a.rong-a.sau)<=1e-7*Math.max(1,a.rong,a.sau);
@@ -1039,7 +1062,7 @@
         if(prop==='mau')node.material.color.set(b.mau);
         else if(['x','y','z','xoay_y'].includes(prop)){node.position.set(b.x,b.y,b.z);node.rotation.y=THREE.MathUtils.degToRad(b.xoay_y);updateBounds();}
         else{disposeBlock(node);const next=createBlock(b);nodes[index]=next;group.add(next);updateBounds();}
-        refreshPuzzle(false);if(classificationMode&&(prop==='loai'||prop==='mau'))makeLabels();
+        refreshPuzzle(false);if(classificationMode&&['loai','mau','rong','cao','sau'].includes(prop))makeLabels();
       }
       function setAuto(on){controls.autoRotate=on;$('auto-rotate').setAttribute('aria-pressed',String(on));$('auto-rotate').textContent=on?'⏸ Dừng tự xoay':'🔄 Tự xoay';}
       function setView(view){finishMotion();cancelDrag(false);clearHover();setAuto(false);const dir=view==='front'?new THREE.Vector3(0,0,1):view==='side'?new THREE.Vector3(1,0,0):view==='top'?new THREE.Vector3(0,1,0.001):homeDirection;fit(dir);}
